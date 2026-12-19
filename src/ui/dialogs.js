@@ -1,3 +1,5 @@
+import { fileEncodings } from "../filesystem/encoding.js";
+import { encodingOptions } from "./menus.js";
 import { button } from "../utils/dom.js";
 
 function node(tag, text, className) {
@@ -22,7 +24,7 @@ export function createDialogs(t) {
     return next;
   }
 
-  function present({ title, message, path, status, detail, tone = "error", choices = ["close"],
+  function present({ title, message, path, status, files, detail, encodingField, tone = "error", choices = ["close"],
     primary = choices.at(-1), safe = primary, danger }) {
     const dialog = node("dialog", "", "pp-dialog");
     dialog.dataset.tone = tone;
@@ -42,6 +44,11 @@ export function createDialogs(t) {
       meta.append(node("b", path), node("span", status));
       dialog.append(meta);
     }
+    if (files) {
+      const list = node("ul", "", "pp-pending");
+      for (const file of files) list.append(node("li", file));
+      dialog.append(list);
+    }
     if (detail) {
       const details = node("details");
       details.append(node("summary", t("technical")), node("pre", detail));
@@ -55,6 +62,7 @@ export function createDialogs(t) {
       control.autofocus = key === safe;
       actions.append(control);
     }
+    if (encodingField) dialog.append(encodingField(actions.lastElementChild));
     dialog.append(actions);
     document.body.append(dialog);
     return new Promise(resolve => {
@@ -64,6 +72,34 @@ export function createDialogs(t) {
       };
       dialog.showModal();
     });
+  }
+
+  async function chooseEncoding(path, suggested, failed, preview) {
+    const select = encodingOptions(t, true);
+    select.value = fileEncodings.findIndex(entry => entry.encoding === suggested && !entry.bom.length);
+    const selected = () => fileEncodings[select.value].encoding;
+    const result = await show({
+      title: t("chooseEncoding"), message: t(failed ? "decodeFailed" : "confirmEncoding"),
+      path, tone: "warning", choices: ["cancel", "open"], safe: "cancel",
+      encodingField(open) {
+        const field = node("div", "", "pp-encoding");
+        const label = node("label", t("encoding"));
+        label.append(select);
+        const sample = node("pre");
+        sample.setAttribute("aria-label", t("preview"));
+        sample.setAttribute("aria-live", "polite");
+        field.append(label, sample);
+        const update = () => {
+          const text = preview(selected());
+          open.disabled = text === undefined;
+          sample.textContent = text ?? t("invalidEncoding");
+        };
+        select.onchange = update;
+        update();
+        return field;
+      }
+    });
+    if (result === "open") return selected();
   }
 
   async function confirm(key, path, status) {
@@ -86,17 +122,18 @@ export function createDialogs(t) {
     const raw = error.message || String(error);
     const localized = t(raw);
     const syntax = ["validate", "format", "compact", "preview"].includes(operation);
-    const sjis = raw.match(/^Shift_JIS: (.+) \((U\+[A-F0-9]+)\)$/u);
+    const character = error.character;
     const line = raw.match(/line (\d+)(?: at|,)? column (\d+)/i) || raw.match(/(?:^|\()(\d+):(\d+)/);
     const position = error.linePos?.[0] || error.loc?.start;
     const denied = ["NotAllowedError", "SecurityError", "NoModificationAllowedError"].includes(error.name);
     let title = t(operation || "error");
     let message = localized !== raw ? localized : denied ? t(operation === "saveFailed" ? "savePermission" : "permissionError") :
       error.name === "NotFoundError" ? t("externalMissing") : t("genericError");
-    if (sjis) {
-      title = t("sjisTitle");
-      message = t("sjisMessage").replace("{char}", sjis[1]);
-      status = sjis[2];
+    if (character) {
+      const { char, code, encoding, line, col } = character;
+      title = t("saveFailed");
+      message = t("charError").replace("{encoding}", encoding).replace("{char}", () => char);
+      status = code + " · " + t("coordinates").replace("{line}", line).replace("{col}", col);
     } else if (syntax) {
       title = [language, t(operation === "preview" ? "previewFailed" :
         operation === "format" ? "formatFailed" : "invalidCode")].filter(Boolean).join(" ");
@@ -104,11 +141,11 @@ export function createDialogs(t) {
       if (line || position) status = t("coordinates").replace("{line}", position?.line ?? line?.[1])
         .replace("{col}", position?.col ?? position?.column ?? line?.[2]);
       choices ??= ["backEdit"];
-    } else if (raw === "tooLarge") title = t("tooLargeTitle");
+    } else if (raw === "tooLarge" || raw === "saveTooLarge") title = t("tooLargeTitle");
     else if (raw === "exists" || raw === "invalidName") status = t(raw === "exists" ? "duplicate" : "invalidName");
     else if (denied) status = t("permission");
     return show({ title, message, path, status, choices, valid,
       detail: raw === localized ? raw : error.cause?.message });
   }
-  return { show, confirm, failure };
+  return { show, confirm, failure, chooseEncoding };
 }

@@ -1,4 +1,4 @@
-# PaperPilot 3.3.0 第三方声明
+# PaperPilot 3.4.0 第三方声明
 
 本清单依据构建时的实际模块、已安装依赖和 pnpm-lock.yaml 生成，包含 36 个前端包及 Vite。上游许可仅适用于相应组件。PaperPilot 自有部分适用 [PaperPilot Community License 1.0](LICENSE)（[简体中文](LICENSE.zh-CN.txt) · [日本語](LICENSE.ja-JP.txt)）。
 

@@ -1,3 +1,4 @@
+import { languages } from "./src/ui/menus.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { thirdParty } from "./scripts/third-party.mjs";
@@ -30,7 +31,8 @@ function communityLicense() {
   return {
     name: "paperpilot-community-license",
     generateBundle() {
-      for (const fileName of ["LICENSE", "LICENSE.zh-CN.txt", "LICENSE.ja-JP.txt"]) {
+      for (const key of Object.keys(languages)) {
+        const fileName = key === "en-US" ? "LICENSE" : "LICENSE." + key + ".txt";
         const source = readFileSync(new URL(fileName, import.meta.url));
         const text = source.toString();
         if (!text.startsWith("PaperPilot Community License 1.0") ||

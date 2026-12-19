@@ -130,15 +130,9 @@ function renderAboutFeatures(t) {
   body.replaceChildren(preview, tablist, ...panels);
 }
 
-export function configureChrome({ t, version, reopen, requestMeasure }) {
+export function configureChrome({ t, version, requestMeasure }) {
   const licenseLabels = bindCommunityLicense(t);
   const encodings = $("encodingMenu");
-  encodings.replaceChildren(new Option("", ""), new Option("", "utf-8"), new Option("", "shift_jis"));
-  encodings.onchange = () => {
-    const value = encodings.value;
-    encodings.selectedIndex = 0;
-    if (value) reopen(value);
-  };
   $("about").onclick = () => $("aboutDialog").showModal();
   const zoomLabels = [
     zoomControl($("editZoom"), $("edit"), "--editor-scale", "zoomEditor", t, requestMeasure),
@@ -148,10 +142,8 @@ export function configureChrome({ t, version, reopen, requestMeasure }) {
     labels() {
       $("fileFilter").placeholder = t("fileFilter");
       $("fileFilter").setAttribute("aria-label", t("fileFilter"));
-      encodings.setAttribute("aria-label", t("reopenEncoding"));
-      encodings.title = t("reopenEncoding");
-      encodings.options[1].textContent = t("reopenUtf8");
-      encodings.options[2].textContent = t("reopenSjis");
+      encodings.setAttribute("aria-label", t("encoding"));
+      encodings.title = t("encoding");
       $("aboutVersion").textContent = t("version") + " " + version;
       $("aboutPurpose").textContent = t("aboutPurpose");
       $("aboutClose").textContent = t("close");

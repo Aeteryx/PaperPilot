@@ -1,5 +1,5 @@
 import { redo, undo } from "@codemirror/commands";
-import { openSearchPanel } from "@codemirror/search";
+import { openSearchPanel, closeSearchPanel, searchPanelOpen } from "@codemirror/search";
 import { createEditor, dirty } from "./editor/core.js";
 import { fileType, previewType, modes } from "./editor/languages.js";
 import { bindGlobalShortcuts, editorShortcuts } from "./editor/shortcuts.js";
@@ -17,7 +17,8 @@ import { setLabels, translate } from "./ui/i18n.js";
 import { createLayout } from "./ui/layout.js";
 import { requestNewFile } from "./ui/new-file.js";
 import { applyTheme, themeExtension } from "./ui/theme.js";
-import { decode } from "./filesystem/encoding.js";
+import { bindMenus, initialLocale } from "./ui/menus.js";
+import { decodeForOpen, formatLabel, maxFileBytes } from "./filesystem/encoding.js";
 import { version } from "../package.json";
 import { configureChrome } from "./ui/chrome.js";
 import { $ } from "./utils/dom.js";
@@ -25,7 +26,7 @@ import { $ } from "./utils/dom.js";
 const documents = [];
 const selection = {};
 let active, busy, monitor;
-let locale = localStorage.locale === "ja" ? "ja" : "zh";
+let locale = initialLocale(localStorage.locale, navigator.languages);
 let dark = localStorage.theme === "dark";
 const t = key => translate(key, locale);
 const dialogs = createDialogs(t);
@@ -66,9 +67,35 @@ const layout = createLayout({
 const workspace = createWorkspace({
   documents, action,
   fileDocument: (...args) => files.fileDocument(...args),
-  async onDirectoryChange(expanded) {
-    await explorer.reset(expanded);
-    refreshTools();
+  dirty,
+  prepareTree: (directory, paths) => explorer.prepareTree(directory, paths),
+  refreshTree: () => explorer.refresh(),
+  confirmSwitch: (current, next, pending) => dialogs.show({
+    title: t("switchWorkspace"), tone: "warning",
+    message: t("saveBeforeSwitch").replace("{count}", pending.length),
+    path: current?.name ?? t("noFolder"), status: "→ " + next.name,
+    files: pending.map(filePath),
+    choices: ["cancel", "discardSwitch", "saveAll"], safe: "cancel", danger: "discardSwitch"
+  }),
+  confirmClose: pending => dialogs.show({
+    title: t("closeFiles"), tone: "warning",
+    message: t("saveBeforeClose").replace("{count}", pending.length),
+    files: pending.map(filePath),
+    choices: ["cancel", "discardClose", "saveAll"], safe: "cancel", danger: "discardClose"
+  }),
+  async savePending(doc) {
+    const saved = await saveActive(false, undefined, false, doc);
+    if (!saved && documents.includes(doc) && active !== doc) setActive(doc);
+    return saved;
+  },
+  onDirectoryChange() {
+    $("notice").textContent = "";
+    const next = documents.includes(active) ? active : documents.at(-1);
+    if (next && next === active) {
+      explorer.updateMarkers();
+      refreshTabs();
+      monitor?.resume();
+    } else setActive(next);
   }
 });
 const files = createFileManager({
@@ -135,14 +162,27 @@ function action(fn, operation, path) {
   };
 }
 
+const closeTabs = action(async (operation, reference) => {
+  const index = documents.indexOf(active);
+  if (!await workspace.closeTabs(operation, reference)) return;
+  if (documents.includes(active)) {
+    refreshTabs();
+    explorer.updateMarkers();
+    return;
+  }
+  const next = documents.includes(reference) ? reference : documents[Math.min(index, documents.length - 1)];
+  setActive(next);
+});
+$("closeAll").onclick = () => closeTabs("closeAll");
+
 function refreshTabs() {
-  renderTabs({ documents, active, locale, t, setActive, closeDocument });
+  renderTabs({ documents, active, t, setActive, closeDocument, closeTabs });
   const warning = $("diskWarning");
   warning.hidden = !active?.conflict;
   if (!warning.hidden) {
     const operation = active.conflict === "externalChange" ? "reloadDisk" : "saveAs";
     warning.textContent = "⚠ " + t(active.conflict) + " · " + t(operation);
-    warning.onclick = operation === "saveAs" ? saveAs : action(() => reopen(active.format.encoding), "openFailed", filePath(active));
+    warning.onclick = operation === "saveAs" ? saveAs : action(() => reopen(active.format.guessed ? undefined : active.format.encoding), "openFailed", filePath(active));
   }
 }
 
@@ -163,6 +203,7 @@ function setActive(doc) {
   // Refresh the language compartment when a renamed, inactive tab is reopened.
   editor.syncLanguage(doc);
   $("empty").hidden = Boolean(doc);
+  if (!doc) $("notice").textContent = "";
   refreshTabs();
   refreshTools();
   updatePosition(active, t);
@@ -170,6 +211,7 @@ function setActive(doc) {
 }
 
 async function closeDocument(doc) {
+  if (busy) return;
   if (dirty(doc) && !await dialogs.confirm("dirty", filePath(doc))) return;
   if (!documents.includes(doc)) return;
   const index = documents.indexOf(doc);
@@ -203,25 +245,38 @@ async function promptActive(doc) {
   });
   if (choice === "stale" || doc !== active || version !== doc.diskVersion) return;
   doc.acknowledged = version;
-  if (choice === "reloadDisk" || choice === "discardReload") await reopen(doc.format.encoding);
+  if (choice === "reloadDisk" || choice === "discardReload") await reopen(doc.format.guessed ? undefined : doc.format.encoding);
   if (choice === "saveAs" || choice === "saveCopy") await saveActive(true);
 }
 
-async function saveActive(as) {
-  const doc = active;
+async function saveActive(as, target, copyOnly = false, pending) {
+  const doc = pending ?? active;
+  if (!doc) return;
+  if (target || doc.format.guessed) {
+    const status = formatLabel(doc.format) + (target ? " → " + formatLabel(target) : "");
+    const choice = await dialogs.show({
+      title: t(target ? "convert" : "save"), path: filePath(doc), status, tone: "warning",
+      message: [doc.format.guessed && t("checkGuess"), target && t("convertMessage")].filter(Boolean).join(" "),
+      choices: ["cancel", copyOnly ? "saveCopy" : "save"], safe: "cancel"
+    });
+    if (!["save", "saveCopy"].includes(choice) || (!pending && active !== doc)) return;
+  }
   const originalType = doc && fileType(doc.name);
   const originalPreview = doc && previewType(doc.name);
   let saved;
   try {
-    saved = await saveFile({ doc, documents, workspace, dialogs, as });
+    saved = await saveFile({ doc, documents, workspace, dialogs, as, target, copyOnly });
   } catch (error) {
     if (error.name === "AbortError") return;
-    const encoding = /^Shift_JIS:|^invalidEncoding$|^unsupportedEncoding$/.test(error.message);
+    if (pending && active !== doc) setActive(doc);
+    const encoding = error.character || ["invalidEncoding", "unsupportedEncoding"].includes(error.message);
     const result = await dialogs.failure(error, { operation: "saveFailed", path: filePath(doc),
-      choices: encoding ? ["backEdit"] : ["close", "saveAs", "retry"] });
+      choices: error.message === "saveTooLarge" ? ["backEdit"] :
+        encoding ? (copyOnly ? ["backEdit"] : ["utfCopy", "backEdit"]) : ["close", "saveAs", "retry"] });
     if (doc !== active) return;
     if (result === "backEdit") editor.view?.focus();
-    if (result === "retry" || result === "saveAs") return saveActive(result === "saveAs" || as);
+    if (result === "utfCopy") return saveActive(true, { encoding: "utf-8", bom: [239, 187, 191] }, true, pending);
+    if (result === "retry" || result === "saveAs") return saveActive(result === "saveAs" || as, target, copyOnly, pending);
     return;
   }
   if (!saved) {
@@ -234,11 +289,14 @@ async function saveActive(as) {
   refreshTabs();
   refreshTools();
   updatePosition(active, t);
-  await explorer.refresh().catch(error => report("folderError", error));
+  if (pending) explorer.updateMarkers();
+  else await explorer.refresh().catch(error => report("folderError", error));
+  return true;
 }
 
 function labels() {
   setLabels({ locale, t, root: workspace.root });
+  explorer.updateEmpty();
   chrome.labels();
   layout.updateToggle();
   schedulePreview();
@@ -254,12 +312,14 @@ async function reopen(encoding) {
   const previous = doc.state.doc;
   const file = doc.handle ? await doc.handle.getFile() : doc.source;
   if (!file) return;
-  if (file.size > 50 * 1024 ** 2) throw new Error("tooLarge");
+  if (file.size > maxFileBytes) throw new Error("tooLarge");
   if (file.size >= 5 * 1024 ** 2 && !await dialogs.confirm("large", filePath(doc))) return;
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const format = decode(bytes, encoding);
+  const format = await decodeForOpen(bytes, encoding, (suggested, failed, preview) =>
+    dialogs.chooseEncoding(filePath(doc), suggested, failed, preview));
+  if (!format) return;
   if (!documents.includes(doc) || doc.state.doc !== previous) return;
-  Object.assign(doc, { bytes, format, original: format.text, conflict: false, checkedBytes: undefined, diskVersion: undefined, acknowledged: undefined });
+  Object.assign(doc, { source: file, bytes, format, original: format.text, conflict: false, checkedBytes: undefined, diskVersion: undefined, acknowledged: undefined });
   doc.state = editor.createState(doc);
   if (active === doc) setActive(doc);
   else refreshTabs();
@@ -267,7 +327,7 @@ async function reopen(encoding) {
   $("notice").textContent = t("reopened");
 }
 
-const chrome = configureChrome({ t, version, reopen: action(reopen, "openFailed"),
+const chrome = configureChrome({ t, version,
   requestMeasure: () => editor.view?.requestMeasure() });
 const create = action(() => files.createEntry(false), "createFailed");
 $("folder").onclick = workspace.selectFolder;
@@ -279,12 +339,16 @@ $("saveAs").onclick = saveAs;
 $("undo").onclick = () => editor.view && undo(editor.view);
 $("redo").onclick = () => editor.view && redo(editor.view);
 $("find").onclick = () => editor.view && openSearchPanel(editor.view);
-$("locale").onclick = () => {
-  locale = locale === "ja" ? "zh" : "ja";
+bindMenus(t, () => active, key => {
+  const searching = editor.view && searchPanelOpen(editor.view.state);
+  if (searching) closeSearchPanel(editor.view);
+  locale = key;
   localStorage.locale = locale;
+  $("notice").textContent = "";
   labels();
   editor.refreshAppearance();
-};
+  if (searching) openSearchPanel(editor.view);
+}, action(reopen, "openFailed"), action(target => saveActive(false, target)));
 $("theme").onclick = () => {
   dark = !dark;
   localStorage.theme = dark ? "dark" : "light";

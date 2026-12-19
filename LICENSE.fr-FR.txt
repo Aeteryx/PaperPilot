@@ -1,0 +1,36 @@
+PaperPilot Community License 1.0
+Licence communautaire PaperPilot 1.0 (traduction indicative)
+Copyright © 2026 Aeteryx. All rights reserved.
+
+1. Champ d’application et concession
+Cette licence couvre les parties originales de PaperPilot qu’Aeteryx (le « Concédant ») est habilité à concéder sous licence, notamment le code source, les versions compilées et la documentation jointe (le « Logiciel »). Sous réserve du respect de ces conditions, le Concédant accorde aux personnes physiques et aux organisations une licence mondiale, sans redevance, non exclusive et sans droit de sous-licence. Les titulaires respectifs se réservent tous les droits non expressément accordés.
+
+2. Utilisation gratuite
+Vous pouvez télécharger, installer, exécuter, copier, étudier et modifier le Logiciel à des fins personnelles, pédagogiques, de recherche ou pour les activités internes d’entreprises ou d’autres organisations. Les entreprises peuvent le déployer et l’adapter pour leur personnel, l’exécuter sur des réseaux internes et l’utiliser pour rédiger des documents professionnels, développer des produits payants ou réaliser des travaux pour leurs clients.
+Vous pouvez créer une copie dérivée (fork) sur une plateforme d’hébergement de code, proposer des améliorations au projet officiel et partager gratuitement des copies originales ou modifiées à des fins non commerciales dans le respect de l’article 4. Les destinataires obtiennent directement leur licence en vertu des présentes conditions.
+
+3. Restrictions de commercialisation
+Sans autorisation écrite préalable du Concédant, vous ne pouvez tirer de revenus, directement ou indirectement, du Logiciel lui-même, de parties substantielles de celui-ci ou de versions dérivées. Sont notamment interdits les actes suivants.
+• Vendre ou louer le Logiciel, le concéder sous licence ou le distribuer à titre onéreux.
+• Grouper ou intégrer le Logiciel avec des produits vendus à des tiers ou des services payants proposés à des tiers.
+• Monétiser le Logiciel en tant qu’éditeur en ligne, service hébergé ou autre service externe par des abonnements, de la publicité, des fonctions payantes ou des moyens similaires.
+• Contourner ces restrictions en changeant le nom, la marque, l’interface ou le conditionnement du Logiciel.
+Ces restrictions ne concernent ni les revenus professionnels ou gains d’efficacité découlant uniquement de l’utilisation du Logiciel comme outil interne, ni la vente de travaux indépendants qui ne contiennent pas de parties substantielles du Logiciel.
+
+4. Attribution, distribution et marques
+Lors de la fourniture de copies, conservez les mentions applicables de droits d’auteur, d’attribution et de tiers et joignez le texte intégral de cette licence. Signalez clairement les modifications distribuées et ne les présentez pas comme des versions officielles. Ne vous attribuez pas les œuvres d’autrui. Hormis l’indication exacte de la source et la conservation des signes existants, cette licence ne confère aucun droit d’utiliser le nom PaperPilot, son logo ou ses marques à des fins de promotion de marque ou pour suggérer un soutien officiel.
+
+5. Contenus des utilisateurs
+L’utilisation du Logiciel ne modifie pas la titularité des droits sur les documents, programmes ou autres travaux indépendants que vous créez, modifiez ou enregistrez avec celui-ci. Le Concédant n’acquiert aucun droit sur ces contenus du seul fait de cette utilisation.
+
+6. Composants tiers
+Les composants tiers sont régis par leurs licences respectives. Cette licence ne limite pas les droits dont vous disposez indépendamment en vertu de ces licences ou du droit applicable. Consultez THIRD_PARTY_NOTICES.md et le répertoire licenses/.
+
+7. Exclusion de garantie et limitation de responsabilité
+Le Logiciel est fourni en l’état. Dans toute la mesure autorisée par le droit applicable, le Concédant exclut toute garantie expresse ou implicite et toute responsabilité pour les pertes liées à l’utilisation ou à l’impossibilité d’utiliser le Logiciel, y compris la perte de données. Sauvegardez vos fichiers importants.
+
+8. Résiliation
+En cas de violation de ces conditions, le Concédant peut résilier la licence qui vous a été accordée. Vous devez alors cesser toute utilisation et distribution fondées sur cette licence. Les droits détenus indépendamment en vertu du droit applicable ou d’autres licences restent inchangés.
+
+9. Autorisation commerciale
+Tout droit commercial dépassant ceux accordés ici nécessite l’accord écrit préalable du Concédant. Celui-ci se réserve le droit de proposer des licences commerciales et des services distincts.

@@ -1,0 +1,36 @@
+PaperPilot Community License 1.0
+PaperPilot Community-Lizenz 1.0 (unverbindliche Übersetzung)
+Copyright © 2026 Aeteryx. All rights reserved.
+
+1. Geltungsbereich und Rechtseinräumung
+Diese Lizenz gilt für die eigenständigen Bestandteile von PaperPilot, die Aeteryx (der „Lizenzgeber“) lizenzieren darf, einschließlich Quellcode, erstellter Programmversionen und Begleitdokumentation (die „Software“). Bei Einhaltung dieser Bedingungen gewährt der Lizenzgeber Personen und Organisationen eine weltweite, gebührenfreie, nicht ausschließliche und nicht unterlizenzierbare Lizenz. Alle nicht ausdrücklich gewährten Rechte verbleiben bei den jeweiligen Rechteinhabern.
+
+2. Kostenlose Nutzung
+Sie dürfen die Software für persönliche Zwecke, Bildung, Forschung sowie interne Aufgaben von Unternehmen und anderen Organisationen herunterladen, installieren, ausführen, kopieren, untersuchen und ändern. Unternehmen dürfen die Software für Beschäftigte bereitstellen und anpassen, in internen Netzen betreiben und zum Erstellen von Geschäftsunterlagen, zur Entwicklung kostenpflichtiger Produkte oder für Kundenaufträge verwenden.
+Sie dürfen auf einer Code-Hosting-Plattform einen Fork erstellen, Verbesserungen beim offiziellen Projekt einreichen und unter Beachtung von Abschnitt 4 unveränderte oder geänderte Kopien für nicht kommerzielle Zwecke kostenlos weitergeben. Empfänger erhalten ihre Lizenz unmittelbar nach diesen Bedingungen.
+
+3. Beschränkungen der Vermarktung
+Ohne vorherige schriftliche Genehmigung des Lizenzgebers dürfen Sie mit der Software selbst, wesentlichen Teilen davon oder abgeleiteten Versionen weder unmittelbar noch mittelbar Einnahmen erzielen. Verboten sind insbesondere folgende Handlungen.
+• Verkauf, Vermietung, entgeltliche Lizenzierung oder entgeltlicher Vertrieb der Software.
+• Bündelung oder Integration der Software mit Produkten, die an Dritte verkauft werden, oder mit entgeltlichen Diensten für Dritte.
+• Monetarisierung der Software als Online-Editor, gehosteter Dienst oder anderer externer Dienst durch Abonnements, Werbung, kostenpflichtige Funktionen oder ähnliche Mittel.
+• Umgehung dieser Beschränkungen durch Umbenennung, Markenwechsel, Änderung der Benutzeroberfläche oder Neuverpackung.
+Diese Beschränkungen gelten weder für Geschäftseinnahmen oder Effizienzgewinne, die allein aus der Verwendung der Software als internes Werkzeug entstehen, noch für den Verkauf eigenständiger Arbeitsergebnisse, die keine wesentlichen Teile der Software enthalten.
+
+4. Urheberangabe, Weitergabe und Marken
+Bei Weitergabe von Kopien müssen Sie die einschlägigen Urheberrechts-, Namens- und Drittanbieterhinweise beibehalten und den vollständigen Lizenztext beifügen. Kennzeichnen Sie geänderte Fassungen eindeutig und geben Sie sie nicht als offizielle Veröffentlichungen aus. Geben Sie fremde Werke nicht als eigene aus. Abgesehen von der korrekten Quellenangabe und der Beibehaltung vorhandener Kennzeichen gewährt diese Lizenz kein Recht, den Namen PaperPilot, das Logo oder die Marken zur Markenwerbung zu verwenden oder eine offizielle Unterstützung anzudeuten.
+
+5. Nutzerinhalte
+Die Nutzung der Software ändert nichts an der Zuordnung der Rechte an Dokumenten, Programmen oder anderen eigenständigen Werken, die Sie damit erstellen, bearbeiten oder speichern. Der Lizenzgeber erwirbt allein durch Ihre Nutzung keine Rechte daran.
+
+6. Komponenten Dritter
+Für Komponenten Dritter gelten deren jeweilige Lizenzen. Diese Lizenz beschränkt keine Rechte, die Ihnen unabhängig davon aus diesen Lizenzen oder geltendem Recht zustehen. Siehe THIRD_PARTY_NOTICES.md und das Verzeichnis licenses/.
+
+7. Gewährleistungs- und Haftungsausschluss
+Die Software wird im vorliegenden Zustand bereitgestellt. Soweit gesetzlich zulässig, schließt der Lizenzgeber jede ausdrückliche oder stillschweigende Gewährleistung sowie die Haftung für Schäden aus der Nutzung oder Nichtnutzbarkeit der Software einschließlich Datenverlust aus. Sichern Sie wichtige Dateien.
+
+8. Beendigung
+Bei einem Verstoß gegen diese Bedingungen kann der Lizenzgeber Ihre Lizenz beenden. Danach müssen Sie jede auf dieser Lizenz beruhende Nutzung und Weitergabe einstellen. Unabhängige Rechte aus geltendem Recht oder anderen Lizenzen bleiben unberührt.
+
+9. Gewerbliche Genehmigung
+Für weitergehende gewerbliche Rechte benötigen Sie die vorherige schriftliche Zustimmung des Lizenzgebers. Dieser behält sich das Recht vor, gesonderte kommerzielle Lizenzen und Dienste anzubieten.

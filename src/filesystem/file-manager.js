@@ -1,4 +1,4 @@
-import { decode, encode } from "./encoding.js";
+import { decode, decodeForOpen, encode, maxFileBytes } from "./encoding.js";
 
 async function available(directory, name) {
   for (const lookup of ["getFileHandle", "getDirectoryHandle"]) {
@@ -13,10 +13,11 @@ async function available(directory, name) {
   return true;
 }
 
-export async function writeFile(handle, data) {
+export async function writeFile(handle, data, beforeCommit) {
   const writer = await handle.createWritable();
   try {
     await writer.write(data);
+    if (beforeCommit) await beforeCommit();
     await writer.close();
   } catch (error) {
     await writer.abort().catch(() => {});
@@ -76,10 +77,23 @@ export function createFileManager({ documents, workspace, selection, t, dialogs,
       setActive(existing);
       return;
     }
-    if (file.size > 50 * 1024 ** 2) throw new Error("tooLarge");
+    if (file.size > maxFileBytes) throw new Error("tooLarge");
     if (file.size >= 5 * 1024 ** 2 && !await dialogs.confirm("large", path || file.name, size)) return;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const format = newFormat ?? decode(bytes, restored?.encoding);
+    let format = newFormat;
+    if (!format) {
+      const sameVersion = restored?.modified === file.lastModified && restored?.size === file.size;
+      if (restored?.encoding && !restored.guessed && (sameVersion || restored.modified === undefined)) {
+        try {
+          format = decode(bytes, restored.encoding);
+          // Sessions before 3.4 did not store disk metadata.
+          if (!sameVersion && restored.encoding !== "utf-8") format.guessed = true;
+        } catch { /* Retry detection when the remembered encoding no longer fits. */ }
+      }
+      format ??= await decodeForOpen(bytes, undefined, (suggested, failed, preview) =>
+        dialogs.chooseEncoding(path || file.name, suggested, failed, preview));
+      if (!format) return;
+    }
     if (restored && !format.endings.length) format.eol = restored.eol;
     if (file.size < 5 * 1024 ** 2 && complexDocument(format.text) && !await dialogs.confirm("large", path || file.name, size)) return;
     const doc = { name: file.name, path, handle, source: file, bytes, format, original: format.text };

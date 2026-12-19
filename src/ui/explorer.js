@@ -6,19 +6,26 @@ export function createExplorer({ workspace, documents, selection, t, action, rep
   let renderRevision = 0;
 
   let listing = [];
-  async function scan(directory, entries, path = "", query = "") {
+  let rootEmpty = false;
+
+  function updateEmpty() {
+    $("empty").textContent = t(!workspace.root ? "empty" : rootEmpty ? "emptyFolder" : "chooseFile");
+  }
+
+  async function scan(directory, entries, path = "", query = "", opened = expanded) {
     const items = [];
     for await (const entry of directory.values()) items.push(entry);
     items.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
     for (const handle of items) {
       const key = path ? `${path}/${handle.name}` : handle.name;
       const folder = handle.kind === "directory";
-      const open = folder && (expanded.has(key) || Boolean(query));
+      const open = folder && (opened.has(key) || Boolean(query));
       const index = entries.length;
       entries.push({ handle, directory, path, key, folder, open });
-      if (open) await scan(handle, entries, key, query);
+      if (open) await scan(handle, entries, key, query, opened);
       if (query && !handle.name.toLowerCase().includes(query) && entries.length === index + 1) entries.pop();
     }
+    return items.length;
   }
 
   function renderTree(entries) {
@@ -90,8 +97,13 @@ export function createExplorer({ workspace, documents, selection, t, action, rep
     filter.hidden = !workspace.root;
     const entries = [];
     const query = filter.value.trim().toLowerCase();
-    if (workspace.root) await scan(workspace.root, entries, "", query);
+    const count = workspace.root ? await scan(workspace.root, entries, "", query) : 0;
     if (revision !== renderRevision) return;
+    // An empty search result does not mean the directory is empty.
+    if (rootEmpty !== (count === 0)) {
+      rootEmpty = count === 0;
+      updateEmpty();
+    }
     if (background && entries.length === listing.length && entries.every(({key, folder, open}, i) =>
       listing[i].key === key && listing[i].folder === folder && listing[i].open === open)) return;
     listing = entries;
@@ -122,12 +134,25 @@ export function createExplorer({ workspace, documents, selection, t, action, rep
     }, { once: true }));
   }
 
-  async function reset(paths = []) {
-    selection.current = undefined;
-    expanded.clear();
-    for (const path of paths) expanded.add(path);
-    $("fileFilter").value = "";
-    await refreshTree();
+  async function prepareTree(directory, paths) {
+    const entries = [];
+    await scan(directory, entries, "", "", new Set(paths));
+    const fragment = renderTree(entries);
+    return () => {
+      ++renderRevision;
+      listing = entries;
+      rootEmpty = entries.length === 0;
+      updateEmpty();
+      selection.current = undefined;
+      document.querySelector(".file-menu")?.remove();
+      expanded.clear();
+      for (const path of paths) expanded.add(path);
+      $("fileFilter").value = "";
+      $("fileFilter").hidden = false;
+      $("rootName").textContent = $("rootName").title = directory.name;
+      tree.replaceChildren(fragment);
+      tree.scrollTop = 0;
+    };
   }
 
   async function reveal(path) {
@@ -147,6 +172,6 @@ export function createExplorer({ workspace, documents, selection, t, action, rep
     refreshTree().catch(error => report("folderError", error));
   };
 
-  return { refresh: refreshTree, updateMarkers: updateTreeMarkers, reset, reveal, expanded };
+  return { refresh: refreshTree, updateEmpty, updateMarkers: updateTreeMarkers, prepareTree, reveal, expanded };
 }
 

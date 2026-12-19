@@ -1,8 +1,6 @@
-export const fileEncodings = [
-  { label: "UTF-8 No BOM", encoding: "utf-8", bom: [] },
-  { label: "UTF-8 BOM", encoding: "utf-8", bom: [0xef, 0xbb, 0xbf] },
-  { label: "Shift_JIS", encoding: "shift_jis", bom: [] }
-];
+import { fileEncodings } from "../filesystem/encoding.js";
+import { encodingOptions } from "./menus.js";
+
 export const lineEndings = [
   { label: "LF", value: "\n" },
   { label: "CRLF", value: "\r\n" },
@@ -26,7 +24,7 @@ export async function requestNewFile(t, previous) {
     for (const option of options) control.add(new Option(option.label));
     return control;
   };
-  const encoding = select(fileEncodings);
+  const encoding = encodingOptions(t);
   const ending = select(lineEndings);
   if (previous) {
     const { format } = previous;

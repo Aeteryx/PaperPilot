@@ -24,7 +24,8 @@ export function createSession({ workspace, explorer, documents, getActive, files
       }
       store.put({
         time: Date.now(), root: workspace.root, expanded: [...explorer.expanded],
-        tabs: tabs.map(({ handle, format }) => ({ handle, encoding: format.encoding, eol: format.eol })),
+        tabs: tabs.map(({ handle, format, source }) => ({ handle, encoding: format.encoding, eol: format.eol,
+          guessed: format.guessed, modified: source?.lastModified, size: source?.size })),
         active: tabs.indexOf(getActive())
       }, key);
     } catch {

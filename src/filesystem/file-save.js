@@ -1,12 +1,15 @@
-import { encode } from "./encoding.js";
+import { encode, decode, maxFileBytes } from "./encoding.js";
 import { writeFile } from "./file-manager.js";
 
 export const sameBytes = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
 
-export async function saveFile({ doc, documents, workspace, dialogs, as = false }) {
+export async function saveFile({ doc, documents, workspace, dialogs, as = false, target, copyOnly = false }) {
   if (!doc) return;
   const value = doc.state.doc.toString();
-  const bytes = value === doc.original ? doc.bytes : encode(value, doc.format);
+  const format = { ...doc.format, ...target, endings: doc.liveEndings ?? doc.format?.endings };
+  const bytes = !target && value === doc.original ? doc.bytes : encode(value, format);
+  if (bytes?.length > maxFileBytes) throw new Error("saveTooLarge");
+  let expected;
   let handle = doc.handle;
   if (handle && !as) {
     let current;
@@ -19,6 +22,7 @@ export async function saveFile({ doc, documents, workspace, dialogs, as = false 
     }
     while (current) {
       const seen = new Uint8Array(await current.arrayBuffer());
+      expected = seen;
       if (sameBytes(doc.bytes, seen)) break;
       doc.conflict = "externalChange";
       if (!await dialogs.confirm("conflict", doc.path || doc.name)) {
@@ -42,14 +46,23 @@ export async function saveFile({ doc, documents, workspace, dialogs, as = false 
     }
     handle = await showSaveFilePicker({ suggestedName: doc.name });
     if (doc.handle && await doc.handle.isSameEntry(handle)) {
-      if (doc.conflict) throw new Error("differentCopy");
-      return saveFile({ doc, documents, workspace, dialogs });
+      if (doc.conflict || copyOnly) throw new Error("differentCopy");
+      return saveFile({ doc, documents, workspace, dialogs, target });
     }
     for (const other of documents) {
       if (other !== doc && other.handle && await other.handle.isSameEntry(handle)) throw new Error("exists");
     }
   }
-  await writeFile(handle, bytes);
+  const read = async () => new Uint8Array(await (await handle.getFile()).arrayBuffer());
+  expected ??= await read();
+  await writeFile(handle, bytes, async () => {
+    if (!sameBytes(expected, await read())) throw new Error("externalChange");
+  });
+  const source = await handle.getFile();
+  if (!sameBytes(bytes, new Uint8Array(await source.arrayBuffer()))) throw new Error("verifyFailed");
+  const saved = decode(bytes, format.encoding);
+  saved.eol = format.eol;
+  doc.source = source;
   doc.conflict = false;
   doc.diskVersion = doc.acknowledged = undefined;
   doc.handle = handle;
@@ -57,8 +70,8 @@ export async function saveFile({ doc, documents, workspace, dialogs, as = false 
   doc.bytes = bytes;
   doc.checkedBytes = undefined;
   doc.original = value;
-  const newlineCount = (value.match(/\n/g) ?? []).length;
-  doc.format.endings = doc.format.endings.slice(0, newlineCount);
+  doc.format = saved;
+  if (doc.state.doc.toString() === value) doc.liveEndings = saved.endings;
   doc.path = await workspace.relativePath(handle);
   return true;
 }

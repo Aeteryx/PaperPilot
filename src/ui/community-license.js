@@ -1,13 +1,12 @@
 import english from "../../LICENSE?raw";
-import chinese from "../../LICENSE.zh-CN.txt?raw";
-import japanese from "../../LICENSE.ja-JP.txt?raw";
+import { languages, languageIcon } from "./menus.js";
 import { $ } from "../utils/dom.js";
 
-const agreements = { "zh-CN": chinese, "ja-JP": japanese, en: english };
+const translations = import.meta.glob("../../LICENSE.*.txt", { eager: true, query: "?raw", import: "default" });
 
 function display(language) {
   const body = $("licenseText");
-  const [title, ...lines] = agreements[language].split(/\r?\n/);
+  const [title, ...lines] = (language === "en-US" ? english : translations["../../LICENSE." + language + ".txt"]).split(/\r?\n/);
   $("licenseTitle").textContent = title;
   body.lang = language;
   body.replaceChildren();
@@ -29,10 +28,21 @@ function display(language) {
 
 export function bindCommunityLicense(t) {
   const select = $("licenseLanguage");
+  for (const [key, name] of Object.entries(languages)) {
+    const option = new Option(name, key);
+    option.lang = key;
+    if (CSS.supports("appearance", "base-select")) {
+      const icon = languageIcon(key);
+      icon.dataset.glyph = icon.textContent;
+      icon.textContent = "";
+      option.prepend(icon);
+    }
+    select.add(option);
+  }
   const open = $("aboutLicense");
   select.onchange = () => display(select.value);
   open.onclick = () => {
-    select.value = document.documentElement.lang === "ja" ? "ja-JP" : "zh-CN";
+    select.value = document.documentElement.lang;
     display(select.value);
     $("communityLicense").showModal();
   };

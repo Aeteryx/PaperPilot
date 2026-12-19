@@ -1,0 +1,36 @@
+PaperPilot Community License 1.0
+Licencia comunitaria de PaperPilot 1.0 (traducción orientativa)
+Copyright © 2026 Aeteryx. All rights reserved.
+
+1. Ámbito y concesión
+Esta licencia cubre las partes originales de PaperPilot que Aeteryx (el «Licenciante») tiene derecho a licenciar, incluidos el código fuente, las versiones compiladas y la documentación adjunta (el «Software»). Siempre que se respeten estas condiciones, el Licenciante concede a particulares y organizaciones una licencia mundial, libre de regalías, no exclusiva y sin derecho a otorgar sublicencias. Los respectivos titulares se reservan todos los derechos no concedidos expresamente.
+
+2. Uso gratuito
+Puede descargar, instalar, ejecutar, copiar, estudiar y modificar el Software para uso personal, educación, investigación y actividades internas de empresas u otras organizaciones. Las empresas pueden implantarlo y adaptarlo para sus empleados, ejecutarlo en redes internas y utilizarlo para redactar documentos empresariales, desarrollar productos de pago o realizar trabajos para clientes.
+Puede crear una bifurcación (fork) en una plataforma de alojamiento de código, proponer mejoras al proyecto oficial y compartir gratuitamente copias originales o modificadas con fines no comerciales, respetando el apartado 4. Los destinatarios reciben su licencia directamente en virtud de estas condiciones.
+
+3. Restricciones a la comercialización
+Sin autorización previa y por escrito del Licenciante, no puede obtener ingresos directa ni indirectamente del propio Software, de partes sustanciales de este ni de versiones derivadas. Se prohíben, entre otras, las siguientes actividades.
+• Vender, alquilar, licenciar a título oneroso o distribuir el Software a cambio de un pago.
+• Incluir o integrar el Software en productos vendidos a terceros o servicios de pago ofrecidos a terceros.
+• Monetizar el Software como editor en línea, servicio alojado u otro servicio externo mediante suscripciones, publicidad, funciones de pago o medios similares.
+• Eludir estas restricciones cambiando el nombre, la marca, la interfaz o el empaquetado del Software.
+Estas restricciones no se aplican a los ingresos empresariales ni a las mejoras de eficiencia que procedan únicamente del uso del Software como herramienta interna, ni a la venta de trabajos independientes que no incorporen partes sustanciales del Software.
+
+4. Atribución, distribución y marca
+Al proporcionar copias, conserve los avisos aplicables de derechos de autor, atribución y terceros e incluya el texto íntegro de esta licencia. Identifique claramente las modificaciones distribuidas y no las presente como versiones oficiales. No se atribuya el trabajo de otros. Salvo para identificar fielmente la fuente y conservar los distintivos existentes, esta licencia no otorga derecho a utilizar el nombre, el logotipo ni las marcas de PaperPilot para promocionar una marca o insinuar respaldo oficial.
+
+5. Contenido del usuario
+El uso del Software no altera la titularidad de los documentos, programas u otros trabajos independientes que cree, edite o guarde con él. El Licenciante no adquiere derechos sobre esos contenidos por el mero hecho de que utilice el Software.
+
+6. Componentes de terceros
+Los componentes de terceros se rigen por sus respectivas licencias. Esta licencia no limita los derechos que le correspondan de forma independiente en virtud de dichas licencias o de la legislación aplicable. Consulte THIRD_PARTY_NOTICES.md y el directorio licenses/.
+
+7. Exclusión de garantías y limitación de responsabilidad
+El Software se proporciona tal cual. En la máxima medida permitida por la legislación aplicable, el Licenciante excluye toda garantía expresa o implícita y toda responsabilidad por pérdidas derivadas del uso o de la imposibilidad de usar el Software, incluida la pérdida de datos. Haga copias de seguridad de los archivos importantes.
+
+8. Terminación
+Si incumple estas condiciones, el Licenciante podrá resolver la licencia concedida. Tras la terminación, deberá cesar todo uso y distribución que dependan de esta licencia. Los derechos independientes derivados de la legislación aplicable o de otras licencias no se verán afectados.
+
+9. Autorización comercial
+Para obtener derechos comerciales que excedan los aquí concedidos, solicite el consentimiento previo y por escrito del Licenciante. Este se reserva el derecho a ofrecer licencias comerciales y servicios por separado.
