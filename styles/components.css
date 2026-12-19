@@ -198,7 +198,7 @@ footer { flex-wrap: wrap; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { .zoom { transition: none; } }
 
-#aboutDialog {
+#aboutDialog, #communityLicense {
   width: min(670px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
@@ -209,7 +209,7 @@ footer { flex-wrap: wrap; color: var(--ink); }
   border-radius: 17px;
   box-shadow: 0 18px 55px #0b14234d;
 }
-#aboutDialog::backdrop { background: #18263b60; }
+#aboutDialog::backdrop, #communityLicense::backdrop { background: #18263b60; }
 .about-layout { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
 .about-header, .about-actions { flex: none; padding: 13px 18px; background: var(--glass); }
 .about-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
@@ -230,7 +230,34 @@ footer { flex-wrap: wrap; color: var(--ink); }
 .about-preview :is(dt, dd) { margin: 0; padding-block: 3px; }
 .about-preview dt { padding-inline-end: 12px; font-weight: 650; }
 .about-actions { border-block-start: 1px solid var(--glass-edge); padding-block: 7px; }
-#aboutClose { background: var(--selected); color: var(--accent); min-width: 64px; font-size: 12px; }
+#aboutClose, #licenseClose { background: var(--selected); color: var(--accent); min-width: 64px; font-size: 12px; }
+
+.about-rights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  margin-inline-end: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.about-actions { align-items: center; }
+#aboutLicense { color: var(--accent); padding: 1px 3px; white-space: normal; text-align: start; }
+#aboutLicense:hover { text-decoration: underline; }
+#communityLicense .about-header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#licenseTitle { margin: 0 auto 0 0; font-size: 16px; }
+#licenseLanguage {
+  font: inherit; font-size: 12px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--glass-edge); border-radius: 7px; padding: 4px 7px;
+}
+#licenseText {
+  padding: 0 18px 14px; overflow: auto; overscroll-behavior: contain;
+  font-size: 12px; line-height: 1.65; overflow-wrap: anywhere;
+}
+#licenseText h3 { color: var(--accent); font-size: 13px; margin: 12px 0 4px; }
+#licenseText p { margin: 0 0 5px; }
+#licenseText p:first-child { color: var(--muted); margin-top: 6px; }
+#licenseText ul { margin: 4px 0; padding-inline-start: 1.6em; }
 
 :lang(ja) :is(.bar, #tools) button {
   letter-spacing: -.025em;
@@ -308,6 +335,50 @@ footer {
 .about-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 7px; }
 .about-tabs button { font-size: 12px; border: 1px solid var(--glass-edge); border-radius: 8px; }
 .about-tabs button[aria-selected="true"] { border-color: var(--accent); }
+
+#aboutThirdPartyPanel .component-list {
+  margin-top: 8px;
+  background: var(--md-panel);
+  border-radius: 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.component-list details + details { border-top: 1px solid var(--glass-edge); }
+.component-list summary {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.component-list summary::before { content: "▸"; color: var(--muted); }
+.component-list details[open] summary::before { content: "▾"; }
+.component-list summary:hover, .component-list details[open] summary { color: var(--accent); }
+.component-list summary span { color: var(--muted); }
+.component-list small { color: var(--accent); font-size: 11px; text-align: end; }
+.component-list details > div { padding: 0 10px 9px; }
+.component-list :is(select, pre) {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+}
+.component-list select { font: inherit; padding: 4px 6px; }
+.component-list pre {
+  white-space: pre-wrap;
+  max-height: min(200px, 25dvh);
+  overflow: auto;
+  padding: 8px;
+  margin: 5px 0 0;
+  font: 11px/1.55 Consolas, monospace;
+}
+@media (max-width: 530px) {
+  .component-list summary { grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1fr); }
+  .component-list summary span { grid-area: 2 / 2 / auto / 4; }
+}
 
 /* File information and action dialogs */
 .pp-dialog {

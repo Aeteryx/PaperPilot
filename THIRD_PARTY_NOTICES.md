@@ -1,14 +1,13 @@
-# PaperPilot 3.2.0 第三方声明
+# PaperPilot 3.3.0 第三方声明
 
-本清单依据当前构建的 `dist/assets/vendor/`、本地安装包和 `pnpm-lock.yaml` 整理，涵盖 36 个前端依赖包和生成加载辅助脚本的 Vite。表中的许可仅适用于对应的上游组件，不授予 PaperPilot 自有源码的使用许可。
+本清单依据构建时的实际模块、已安装依赖和 pnpm-lock.yaml 生成，包含 36 个前端包及 Vite。上游许可仅适用于相应组件。PaperPilot 自有部分适用 [PaperPilot Community License 1.0](LICENSE)（[简体中文](LICENSE.zh-CN.txt) · [日本語](LICENSE.ja-JP.txt)）。
 
 ## 使用与分发
 
-- 下表提供上游包的许可与声明原文。字节完全相同的文件共用一份副本，链接中的文件名取首次收录的包名。原文中的作者、联系方式和版权声明均予以保留。
-- 第三方模块由 Vite 构建，可能经过模块拆分、语法转换和未使用代码移除。DOMPurify 的上游声明为 © Cure53 and other contributors，采用 MPL-2.0 或 Apache-2.0 双许可，附两份许可原文。Prettier 及 Vite 随包提供的附加声明按原文保留，可能涵盖本次未使用的功能。
-- 对外分发构建产物时，请一并提供本文件及其相邻的 `licenses/` 目录，并核对各组件的署名和再分发要求。当前构建脚本不会自动复制这两项。
-- 单独提供 Node.js 运行环境时，请附带相应版本及架构的官方许可和声明。Node.js 可执行文件与运行环境许可由运行环境提供方另行管理。
-- 本清单未列出仅用于本地开发、未进入前端构建的全部工具链间接依赖。更新依赖或构建配置后应重新核对清单。
+- 分发时请将本文件和同级的 licenses/ 目录一起保留。构建会自动附带两者。完全相同的上游许可原文共用一个文件。
+- 前端模块经 Vite 构建，可能经过模块拆分、语法转换和未使用代码移除。Prettier 和 Vite 附带的声明可能包含本次未使用的功能。
+- DOMPurify © Cure53 and other contributors，附两份上游许可原文。其内嵌的 regenerator-runtime 另附 [Babel helpers 的 MIT 许可](https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE)。
+- Node.js 运行环境另行提供。分发运行环境时请保留对应版本的许可及声明。本清单不覆盖所有仅在开发环境使用的工具。
 
 ## 组件与许可
 
@@ -44,10 +43,10 @@
 | `@marijn/find-cluster-break` | 1.0.4 | 间接依赖 | MIT | [LICENSE](licenses/marijn-find-cluster-break-LICENSE.txt) |
 | `codemirror` | 6.0.2 | 直接依赖 | MIT | [LICENSE](licenses/codemirror-autocomplete-LICENSE.txt) |
 | `crelt` | 1.0.7 | 间接依赖 | MIT | [LICENSE](licenses/crelt-LICENSE.txt) |
-| `dompurify` | 3.5.1 | 直接依赖 | (MPL-2.0 OR Apache-2.0) | [LICENSE](licenses/dompurify-LICENSE.txt) · [LICENSE-MPL](licenses/dompurify-LICENSE-MPL.txt) |
+| `dompurify` | 3.5.1 | 直接依赖 | (MPL-2.0 OR Apache-2.0) | [LICENSE](licenses/dompurify-LICENSE.txt) · [LICENSE-MPL](licenses/dompurify-LICENSE-MPL.txt) · [regenerator-runtime (MIT)](licenses/babel-helpers-LICENSE.txt) |
 | `marked` | 15.0.12 | 直接依赖 | MIT | [LICENSE.md](licenses/marked-LICENSE.txt) |
 | `prettier` | 3.6.2 | 直接依赖 | MIT | [LICENSE](licenses/prettier-LICENSE.txt) · [THIRD-PARTY-NOTICES.md](licenses/prettier-THIRD-PARTY-NOTICES.txt) |
 | `style-mod` | 4.1.5 | 间接依赖 | MIT | [LICENSE](licenses/style-mod-LICENSE.txt) |
+| `vite` | 7.3.8 | 构建与加载辅助脚本 | MIT | [LICENSE.md](licenses/vite-LICENSE.txt) |
 | `w3c-keyname` | 2.2.8 | 间接依赖 | MIT | [LICENSE](licenses/w3c-keyname-LICENSE.txt) |
 | `yaml` | 2.9.1 | 直接依赖 | ISC | [LICENSE](licenses/yaml-LICENSE.txt) |
-| `vite` | 7.3.8 | 构建与加载辅助脚本 | MIT | [LICENSE.md](licenses/vite-LICENSE.txt) |

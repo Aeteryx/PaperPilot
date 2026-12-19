@@ -1,3 +1,5 @@
+import { bindCommunityLicense } from "./community-license.js";
+import { renderThirdParty } from "./third-party.js";
 import { $, button } from "../utils/dom.js";
 
 function zoomControl(container, pane, property, label, t, requestMeasure) {
@@ -59,7 +61,7 @@ function renderAboutFeatures(t) {
   tablist.className = "about-tabs";
   tablist.setAttribute("role", "tablist");
   tablist.setAttribute("aria-label", t("about"));
-  const keys = ["aboutCode", "aboutWorkspace", "aboutFiles", "aboutInterface", "aboutShortcuts"];
+  const keys = ["aboutCode", "aboutWorkspace", "aboutFiles", "aboutInterface", "aboutShortcuts", "aboutThirdParty"];
   const panels = keys.map(key => {
     const description = key === "aboutShortcuts" ? "aboutShortcutsNote" : key;
     const section = aboutSection(t(key + "Title"), t(description));
@@ -69,7 +71,7 @@ function renderAboutFeatures(t) {
     section.tabIndex = 0;
     return section;
   });
-  const shortcutSection = panels.at(-1);
+  const shortcutSection = panels[keys.indexOf("aboutShortcuts")];
   shortcutSection.className = "about-shortcuts";
   const shortcuts = document.createElement("dl");
   for (const [label, keys] of [
@@ -98,6 +100,7 @@ function renderAboutFeatures(t) {
   });
 
   function select(index) {
+    if (keys[index] === "aboutThirdParty") renderThirdParty(panels[index], t);
     tabs.forEach((tab, position) => {
       const selected = position === index;
       tab.setAttribute("aria-selected", String(selected));
@@ -128,6 +131,7 @@ function renderAboutFeatures(t) {
 }
 
 export function configureChrome({ t, version, reopen, requestMeasure }) {
+  const licenseLabels = bindCommunityLicense(t);
   const encodings = $("encodingMenu");
   encodings.replaceChildren(new Option("", ""), new Option("", "utf-8"), new Option("", "shift_jis"));
   encodings.onchange = () => {
@@ -151,6 +155,7 @@ export function configureChrome({ t, version, reopen, requestMeasure }) {
       $("aboutVersion").textContent = t("version") + " " + version;
       $("aboutPurpose").textContent = t("aboutPurpose");
       $("aboutClose").textContent = t("close");
+      licenseLabels();
       renderAboutFeatures(t);
       zoomLabels.forEach(label => label());
     }
