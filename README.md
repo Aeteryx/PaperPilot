@@ -4,6 +4,35 @@ PaperPilot 是一款由 AI 开发的轻量级离线 Markdown 与代码编辑器�
 
 界面支持简体中文、繁体中文、日语、英语、韩语、德语、法语、西班牙语、葡萄牙语（巴西）和俄语，可切换浅色或深色主题。建议使用桌面版 Edge 或 Chrome，以便直接读写本地文件和文件夹。
 
+## 界面预览
+
+打开 Markdown 文件后，可以在左侧切换文件，在中间编辑原文，在右侧实时查看排版。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/markdown-dark.png">
+  <img src="docs/screenshots/markdown-light.png" alt="PaperPilot 的 Markdown 双栏视图，左侧为文件树，中间为观星指南原文，右侧显示表格和任务清单">
+</picture>
+
+[浅色主题](docs/screenshots/markdown-light.png) · [深色主题](docs/screenshots/markdown-dark.png)
+
+<details>
+<summary>首次启动时的界面</summary>
+
+首次打开时，选择「打开文件夹」浏览本地项目，或把文件拖到编辑区。
+
+![PaperPilot 首次启动，尚未选择文件夹或打开文件](docs/screenshots/start.png)
+
+</details>
+
+<details>
+<summary>JSON 编辑与结构树预览</summary>
+
+点击右侧的三角图标，可以逐层展开对象和数组。
+
+![深色主题下的 JSON 编辑器，右侧展开了观测位置、目标和设备信息](docs/screenshots/json-dark.png)
+
+</details>
+
 ## 从源码运行
 
 如果已有 `dist/` 文件夹，可以直接看下面的离线启动说明。

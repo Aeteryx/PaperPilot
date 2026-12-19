@@ -43,7 +43,7 @@ function communityLicense() {
       }
       // Omit developer-only instructions and links that do not exist in dist.
       const readme = readFileSync(new URL("README.md", import.meta.url), "utf8");
-      const source = readme.replace(/## 从源码运行[\s\S]*?(?=## 离线启动)/, "")
+      const source = readme.replace(/## (?:界面预览|从源码运行)[\s\S]*?(?=## 离线启动)/, "")
         .split("## 目录与验证")[0].replace(/可用\[预览样稿\].*$/m, "").trimEnd() + "\n";
       this.emitFile({ type: "asset", fileName: "README.md", source });
     }
