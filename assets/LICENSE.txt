@@ -1,0 +1,35 @@
+PaperPilot Community License 1.0
+Copyright © 2026 Aeteryx. All rights reserved.
+
+1. Scope and grant
+This license covers the original portions of PaperPilot that Aeteryx (the “Licensor”) has the right to license, including source code, builds and accompanying documentation (the “Software”). Subject to these terms, the Licensor grants individuals and organizations a worldwide, royalty-free, non-exclusive, non-sublicensable license. The respective rights holders reserve all rights not expressly granted.
+
+2. Free use
+You may download, install, run, copy, study and modify the Software for personal use, education, research and the internal operations of businesses or other organizations. Businesses may deploy and customize the Software for employees, run it on internal networks, and use it to write business documents, develop paid products or perform work for clients.
+You may fork the Software on a code hosting platform, submit improvements to the official project and share original or modified copies free of charge for noncommercial purposes, subject to Section 4. Recipients receive their license directly under these terms.
+
+3. Commercialization restrictions
+Without prior written authorization from the Licensor, you may not directly or indirectly monetize the Software itself, substantial portions of it or derivative versions. Prohibited activities include the following.
+• Selling, renting, licensing or distributing the Software for a fee.
+• Bundling or integrating the Software into products sold to others or services offered to others for a fee.
+• Monetizing the Software as an online editor, hosted service or other external service through subscriptions, advertising, paid features or similar means.
+• Evading these restrictions by renaming, rebranding, changing the interface or repackaging the Software.
+These restrictions do not apply to business revenue or efficiency gains arising solely from using the Software as an internal tool, or to the sale of independent work that does not incorporate substantial portions of the Software.
+
+4. Attribution, distribution and branding
+When providing copies, retain applicable copyright, attribution and third-party notices and include the full text of this license. Clearly identify distributed modifications and do not present them as official releases. Do not claim the work of others as your own. Except for accurately identifying the source and retaining existing marks, this license grants no right to use the PaperPilot name, logo or trademarks for branding or to imply official endorsement.
+
+5. User content
+Using the Software does not change the ownership of documents, programs or other independent work you create, edit or save with it. The Licensor acquires no rights in that content merely because you use the Software.
+
+6. Third-party components
+Third-party components are governed by their respective licenses. This license does not limit rights you independently hold under those licenses or applicable law. See THIRD_PARTY_NOTICES.md and the licenses/ directory.
+
+7. Disclaimer and limitation of liability
+The Software is provided as is. To the fullest extent permitted by applicable law, the Licensor disclaims all express and implied warranties and liability for losses arising from the use of or inability to use the Software, including data loss. Back up important files.
+
+8. Termination
+If you breach these terms, the Licensor may terminate the license granted to you. After termination, you must cease use and distribution that rely on this license. Rights held independently under applicable law or other licenses remain unaffected.
+
+9. Commercial authorization
+Obtain prior written consent from the Licensor for commercial rights beyond those granted here. The Licensor reserves the right to offer separate commercial licenses and services.
