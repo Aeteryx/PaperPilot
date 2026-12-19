@@ -1,0 +1,52 @@
+/* A single workspace surface carries the reading panes and the tinted sidebar. */
+main {
+  padding: 6px;
+  background: var(--glass-sidebar);
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: 0 8px 30px var(--glass-shadow);
+  overflow: hidden;
+}
+
+.bar, .tools, footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-inline: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 18% 0%, var(--glass-highlight), transparent 68%),
+    var(--glass-chrome);
+  backdrop-filter: blur(24px) saturate(155%);
+  box-shadow: inset 0 1px 0 var(--glass-rim), 0 4px 14px var(--glass-shadow);
+}
+
+.bar, .tools { overflow-x: auto; }
+.bar { min-height: 38px; padding-inline: 12px; }
+.tools { min-height: 32px; }
+footer { min-height: 30px; }
+
+.bar button, .tools button { border-radius: 999px; }
+.bar button:is(:hover, [aria-pressed="true"]), .tools button:hover {
+  background: var(--selected);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+}
+
+aside {
+  background: var(--glass-sidebar);
+  border-radius: 14px;
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+.file-menu {
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+}
+
+#tree .file-row.active-file {
+  background: var(--selected);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+}

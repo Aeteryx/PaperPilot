@@ -1,0 +1,19 @@
+:root {
+  --glass-chrome: #ffffff86;
+  --glass-sidebar: #f6f8fbd1;
+  --glass-highlight: #ffffffa8;
+  --glass-rim: #ffffffe8;
+  --glass-edge: #71839836;
+  --glass-shadow: #22344916;
+  --glass-wash-cyan: #a2cbd538;
+  --glass-wash-blue: #9fbae242;
+  color-scheme: light;
+  --bg: #eef2f6; --wash: #e4eaf1; --glass: #ffffffb8; --paper: #ffffff;
+  --preview-paper: #f8fafc;
+  --ink: #222e40; --muted: #526175; --line: #8293a64e; --accent: #19569c;
+  --selected: #deebf8; --dirty: #934708; --scroll: #71839881;
+  --code-keyword: #6742a6; --code-string: #19704d; --code-comment: #5d6c82;
+  --code-number: #a14c18; --code-property: #205aa2;
+  font: 13px/1.45 system-ui, "Microsoft YaHei UI", "Yu Gothic UI", sans-serif;
+}
+:root { --md-code-bg: #e7eef6; --md-code-ink: #254873; --md-panel: #eef1f4; --md-heading: #e4ebf4; }

@@ -1,0 +1,25 @@
+* text=auto
+
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Preserve the exact bytes of launchers, test fixtures and upstream notices.
+*.bat -text
+*.cmd -text
+tests/fixtures/** -text -eol
+licenses/** -text -eol
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

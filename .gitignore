@@ -1,0 +1,44 @@
+# Dependencies and local caches
+node_modules/
+.pnpm-store/
+node-compile-cache/
+.vite/
+.vite-temp/
+
+# Generated builds, bundled runtimes and releases
+dist/
+dist-*/
+build-staging-remnant/
+runtime/
+*.zip
+*.7z
+*.rar
+
+# Local settings, credentials and keys
+.env
+.env.*
+!.env.example
+.npmrc
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Logs, test output and temporary files
+*.log
+logs/
+coverage/
+playwright-report/
+test-results/
+*.tmp
+*.bak
+*.swp
+*~
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

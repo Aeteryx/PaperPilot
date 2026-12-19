@@ -1,0 +1,19 @@
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100vh; display: flex; flex-direction: column; gap: 7px; padding: 9px;
+  background:
+    radial-gradient(ellipse at 9% -10%, var(--glass-wash-cyan), transparent 53%),
+    radial-gradient(ellipse at 93% 0%, var(--wash), transparent 56%),
+    radial-gradient(ellipse at 87% 112%, var(--glass-wash-blue), transparent 46%),
+    var(--bg);
+  color: var(--ink); overflow: hidden;
+}
+button {
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit;
+  font: inherit; padding: 2px 8px; white-space: nowrap; cursor: pointer;
+}
+button:hover, button[aria-pressed="true"], button[aria-selected="true"], button.selected {
+  background: var(--selected); color: var(--accent);
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

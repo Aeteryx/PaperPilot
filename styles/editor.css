@@ -1,0 +1,71 @@
+.panes { flex: 1; min-height: 0; display: flex; }
+.pane {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--paper);
+}
+#editPane:has(+ :not([hidden])) { flex: 0 0 var(--editor); }
+#edit { min-width: 0; flex: 1; overflow: hidden; background: var(--paper); }
+#empty { margin: 1.3rem; color: var(--muted); }
+.cm-editor { height: 100%; color: var(--ink); }
+.cm-editor .cm-scroller { font-family: "Cascadia Code", Consolas, "SF Mono", "Microsoft YaHei UI", "Yu Gothic UI", monospace; }
+.cm-editor .cm-gutters { background: var(--glass); color: var(--muted); border-color: var(--line); }
+#preview { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 0 16px 48px; background: color-mix(in srgb, var(--paper) 96%, var(--accent)); }
+#preview pre { overflow: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+#preview table { border-collapse: collapse; }
+#preview :is(th, td) { border: 1px solid var(--line); padding: 3px 8px; }
+#preview a { color: var(--accent); }
+
+#edit .cm-editor { font-size: calc(13px * var(--editor-scale, 1)); }
+#preview { font-size: calc(1rem * var(--preview-scale, 1)); }
+#preview :is(h1,h2,h3,h4,h5,h6) { line-height: 1.25; margin-block: 1.2em .55em; }
+#preview :is(h1,h2) { border-bottom: 1px solid var(--line); padding-bottom: .22em; }
+#preview :is(h5,h6) { font-size: .9em; color: var(--muted); }
+#preview :not(pre) > code { background: var(--md-code-bg); color: var(--md-code-ink); border: 1px solid var(--line); border-radius: .35em; padding: .06em .3em; }
+#preview pre { background: var(--md-panel); border: 1px solid var(--line); }
+#preview blockquote { margin-inline: 0; padding: .35em 1em; border-inline-start: .25em solid var(--accent); background: var(--md-panel); border-radius: .25em; }
+#preview blockquote p { margin-block: .4em; }
+#preview th { background: var(--md-heading); text-align: start; }
+#preview tbody tr:nth-child(even) { background: var(--md-panel); }
+#preview :is(ul,ol) { padding-inline-start: 1.55em; }
+#preview li + li { margin-block-start: .22em; }
+#preview li::marker { color: var(--accent); }
+#preview li:has(> input[type="checkbox"]) { list-style: none; }
+#preview input[type="checkbox"] { accent-color: var(--accent); opacity: 1; }
+#preview hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.4em; }
+#preview a:hover, #preview a:focus-visible { text-decoration-thickness: .16em; }
+#preview .table-scroll { max-width: 100%; overflow-x: auto; }
+
+#edit .cm-content { padding-block-end: 48px; }
+
+#preview { background: var(--preview-paper, #fffdfa); }
+
+#preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) {
+  padding-block-start: 12px;
+  font-family: "Cascadia Code", Consolas, "SF Mono", monospace;
+}
+#preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) details { margin-block: 3px; }
+#preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) details > :not(summary) {
+  margin-inline-start: 12px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line);
+}
+#preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) summary {
+  color: var(--accent);
+  padding-block: 2px;
+  cursor: pointer;
+}
+#preview .svg-image {
+  display: block;
+  max-width: 100%;
+  margin: 14px auto 0;
+  zoom: var(--preview-scale, 1);
+}
+
+
+#preview[data-preview="yaml"] .yaml-value { white-space: pre-wrap; }

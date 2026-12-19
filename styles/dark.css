@@ -1,0 +1,18 @@
+:root[data-theme="dark"] {
+  --glass-chrome: #25272cbd;
+  --glass-sidebar: #191b1edb;
+  --glass-highlight: #ffffff1c;
+  --glass-rim: #ffffff2e;
+  --glass-edge: #ffffff23;
+  --glass-shadow: #00000070;
+  --glass-wash-cyan: #63707436;
+  --glass-wash-blue: #77788425;
+  color-scheme: dark;
+  --bg: #17191d; --wash: #282a2f; --glass: #292c30; --paper: #1d2025;
+  --preview-paper: #222428;
+  --ink: #eceef2; --muted: #adb3bf; --line: #b8c0cb38; --accent: #9bd8dc;
+  --selected: #303f44; --dirty: #ffc582; --scroll: #b6c3cc65;
+  --code-keyword: #d4b1ff; --code-string: #91dbb3; --code-comment: #a6b5bd;
+  --code-number: #ffc18c; --code-property: #9bd8ef;
+  --md-code-bg: #314047; --md-code-ink: #b5e5e8; --md-panel: #292c31; --md-heading: #343a40;
+}

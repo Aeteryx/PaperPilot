@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaperPilot</title></head>
+<body>
+<header class="bar">
+  <strong class="brand"><span class="brand-logo" aria-hidden="true"></span><span class="brand-wordmark">PaperPilot</span></strong>
+  <button id="folder">打开文件夹</button><button id="open">打开文件</button><button id="new">新建</button>
+  <button id="save">保存</button><button id="saveAs">另存为</button>
+  <button id="undo">撤销</button><button id="redo">重做</button><button id="find">查找</button>
+  <span class="spacer"></span>
+  <button id="layoutToggle" class="icon" type="button" data-layout="split" aria-label="切换为单栏"><span class="layout-icon" aria-hidden="true"></span></button>
+  <button id="theme" class="icon">◐</button><button id="locale" aria-label="Language">日本語</button>
+  <button id="about">关于</button>
+</header>
+<div id="tools" class="tools" hidden></div>
+<main id="workspace">
+  <aside><div class="sidehead"><strong id="rootName"></strong><button id="mkdir">＋</button></div><input id="fileFilter" type="search" autocomplete="off" hidden><div id="tree"></div></aside>
+  <div class="divider" id="sideDivider" role="separator" aria-orientation="vertical" tabindex="0"></div>
+  <section class="document">
+    <div id="tabs" role="tablist"></div>
+    <div class="panes">
+      <div id="editPane" class="pane">
+        <div id="edit"><p id="empty"></p></div>
+        <div id="editZoom" class="zoom"></div>
+      </div>
+      <div id="previewDivider" class="divider" role="separator" aria-orientation="vertical" tabindex="0" hidden></div>
+      <div id="previewPane" class="pane" hidden>
+        <article id="preview" hidden></article>
+        <div id="previewZoom" class="zoom"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><button id="diskWarning" hidden></button><span id="notice" role="status"></span><div id="documentStatus" hidden><select id="encodingMenu"></select><span id="lineEnding"></span><span id="languageStatus"></span><span id="position"></span></div></footer>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <form method="dialog" class="about-layout">
+    <header class="about-header">
+      <div class="about-heading"><h2 id="aboutTitle">PaperPilot</h2><span id="aboutVersion"></span></div>
+      <p id="aboutPurpose"></p>
+    </header>
+    <div id="aboutFeatures" class="about-features"></div>
+    <div class="dialog-actions about-actions"><button id="aboutClose" autofocus></button></div>
+  </form>
+</dialog>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

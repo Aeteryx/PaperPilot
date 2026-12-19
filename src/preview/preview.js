@@ -1,0 +1,87 @@
+import DOMPurify from "dompurify";
+import { createMarkdownPreview } from "./markdown.js";
+import { parseXmlPreview, renderJsonPreview, renderXmlPreview, renderYamlPreview } from "./structure.js";
+
+export function createPreview(element, t, onMissingHeading, onError) {
+  const renderMarkdown = createMarkdownPreview(element, onMissingHeading);
+  let warningTimer, timer, previousDocument, previousType, imageUrl;
+
+  function clearImage() {
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl);
+      imageUrl = undefined;
+    }
+  }
+
+  function warn(doc, type, error) {
+    const content = doc.state.doc;
+    if (!content.length || doc.previewWarned) return;
+    const valid = () => previousDocument === doc && !element.hidden && doc.state.doc === content &&
+      element.dataset.invalid === "true";
+    warningTimer = setTimeout(() => {
+      if (!valid() || doc.previewWarned) return;
+      doc.previewWarned = true;
+      onError(doc, type, error, valid);
+    }, 1300);
+  }
+
+  function renderSvg(source, doc) {
+    const root = parseXmlPreview(source).documentElement;
+    if (root.localName !== "svg" || root.namespaceURI !== "http://www.w3.org/2000/svg") throw new Error("previewInvalid");
+    const safe = DOMPurify.sanitize(new XMLSerializer().serializeToString(root), {
+      USE_PROFILES: { svg: true, svgFilters: true },
+      FORBID_TAGS: ["script", "foreignObject", "style"]
+    });
+    // An SVG loaded as an image cannot execute scripts or fetch external resources.
+    imageUrl = URL.createObjectURL(new Blob([safe], { type: "image/svg+xml" }));
+    const image = document.createElement("img");
+    image.className = "svg-image";
+    image.alt = t("svgPreview");
+    image.src = imageUrl;
+    image.onerror = () => {
+      if (!element.contains(image)) return;
+      element.textContent = t("previewInvalid");
+      element.dataset.invalid = "true";
+      warn(doc, "svg", new Error("previewInvalid"));
+      clearImage();
+    };
+    return image;
+  }
+
+  return (doc, type) => {
+    clearTimeout(timer);
+    clearTimeout(warningTimer);
+    if (!type || element.hidden) {
+      clearImage();
+      element.replaceChildren();
+      previousDocument = undefined;
+      return;
+    }
+    if (type !== previousType || doc !== previousDocument) element.replaceChildren();
+    timer = setTimeout(() => {
+      const scroll = doc === previousDocument && type === previousType ? element.scrollTop : 0;
+      previousDocument = doc;
+      previousType = type;
+      element.dataset.preview = type;
+      clearImage();
+      const source = doc.state.doc.toString();
+      try {
+        switch (type) {
+          case "md": renderMarkdown(source); break;
+          case "json": element.replaceChildren(renderJsonPreview(source, t)); break;
+          case "yaml": element.replaceChildren(renderYamlPreview(source, t)); break;
+          case "xml": element.replaceChildren(renderXmlPreview(source, t)); break;
+          case "svg": element.replaceChildren(renderSvg(source, doc)); break;
+        }
+        delete element.dataset.invalid;
+        doc.previewWarned = false;
+      } catch (error) {
+        element.dataset.invalid = "true";
+        warn(doc, type, error);
+        element.textContent = t(error.message === "previewDoctype" ? "previewDoctype" : "previewInvalid");
+      }
+      element.scrollTop = scroll;
+    }, 120);
+  };
+}
+
