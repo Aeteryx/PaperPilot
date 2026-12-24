@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const repo='https://github.com/Aeteryx/PaperPilot',zip=repo+'/releases/download/v3.4.0/PaperPilot-3.4.0-dist.zip'
+const repo='https://github.com/Aeteryx/PaperPilot',zip=repo+'/releases/download/v3.5.0/PaperPilot-3.5.0-dist.zip'
 const symbols={
  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2',
  moon:'M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z',
@@ -49,7 +49,7 @@ function gallery(){
 function home(){
  const features=[
  ['desk','Offline','离线运行','Work offline','在本机启动服务，断开网络后也能继续写作。','Run on your computer and keep writing when the network drops.'],
- ['book','Markdown','Markdown 实时预览','Live Markdown preview','一边写一边看排版。点击文内链接，跳到对应标题。','See tables and task lists as you type. Follow links to headings within a note.'],
+ ['book','Markdown','Markdown 实时预览','Live Markdown preview','同步滚动原文和预览，查看语法提示，跳转到其他笔记的标题。','Scroll both panes together, check syntax tips and jump to headings in other notes.'],
  ['globe','Encoding','13 种文件编码','13 file encodings','在 UTF-8、Shift_JIS、GBK 等编码间选择，转换前先读回原文。','Reopen a file in UTF-8, Shift_JIS or GBK and check the text before converting it.'],
  ['code','Code','代码与配置','Code and configuration','整理 JavaScript 和 CSS，展开 JSON、XML 和 YAML 结构树。','Format JavaScript and CSS or inspect JSON, XML and YAML as trees.'],
  ['folder','Workspace','本地工作区','Local folders','筛选文件名，分组关闭标签，及时查看其他编辑器保存的修改。','Filter files by name, close tabs in groups and review edits made elsewhere.'],
@@ -57,11 +57,11 @@ function home(){
  const cases=t([['离线办公','提前备好 Node.js，把编辑器带到无法联网的电脑。'],['技术写作','用表格、任务清单和标题链接整理项目文档。'],['日文系统维护','指定 Shift_JIS 或 EUC-JP，核对旧文件中的日文。'],['中文历史数据','分别试读 GBK、GB18030 或 Big5，确认文字再转存。'],['检查配置','对照结构树查找嵌套字段，预览 SVG 图形。'],['日常脚本','在多个标签间对照修改 JavaScript、Python 和批处理文件。']],
  [['Offline work','Prepare Node.js before moving the editor to an isolated machine.'],['Technical writing','Organize project notes with tables, task lists and section links.'],['Japanese text','Read older files in Shift_JIS or EUC-JP.'],['Chinese archives','Try GBK, GB18030 or Big5 before converting the original.'],['Configuration review','Find nested fields in a tree or check the shape of an SVG.'],['Script maintenance','Compare JavaScript, Python and batch files across tabs.']])
  return `<div class="landing"><div class="hero">
- ${link('ChangesLog','<i></i>v3.4.0 <span>'+t('查看更新','What’s new')+'</span>'+icon('next'),'version')}
+ ${link('ChangesLog','<i></i>v3.5.0 <span>'+t('查看更新','What’s new')+'</span>'+icon('next'),'version')}
  <h1>Paper<span>Pilot</span></h1>
  <h2>${t('轻量级离线 Markdown 与代码编辑器','A lightweight, offline Markdown and code editor')}</h2>
  <p>${t('在浏览器中编辑本地文件，实时预览 Markdown，按指定编码读写文本。<br>无需注册，准备好运行环境后即可离线使用。','Edit local files in your browser, preview Markdown as you type and choose how text is encoded. <br>No account required. Work offline once you’re set up.')}</p>
- <div class="actions">${link('Download',icon('get')+t('下载 v3.4.0','Download v3.4.0'),'btn primary')}${link('Start',icon('book')+t('快速入门','Quick start'),'btn')}${ext(repo,icon('git')+'GitHub '+icon('out'),'plain')}</div></div><div class="gallery"></div></div>
+ <div class="actions">${link('Download',icon('get')+t('下载 v3.5.0','Download v3.5.0'),'btn primary')}${link('Start',icon('book')+t('快速入门','Quick start'),'btn')}${ext(repo,icon('git')+'GitHub '+icon('out'),'plain')}</div></div><div class="gallery"></div></div>
  <div class="section"><h2>${t('编辑与预览','Editing and preview')}</h2><div class="cards">${features.map(([ic,k,z,e,zh,en])=>link(k,icon(ic)+'<h3>'+t(z,e)+'</h3><p>'+t(zh,en)+'</p>')).join('')}</div>
  <div class="uses"><div><h2>${t('适用场景','Everyday use')}</h2>${cases.map(([k,v])=>'<details><summary>'+k+'</summary>'+v+'</details>').join('')}</div><div><h2>${t('运行环境','System requirements')}</h2><p>${t('推荐在 Windows 10 或 11 上使用桌面版 Edge 或 Chrome。启动本地服务需要 Node.js，下载包不含运行环境。','We recommend desktop Edge or Chrome on Windows 10 or 11. The local server requires Node.js, available separately.')}</p><p>${t('10 种界面语言 · 13 种编码 · 单文件上限 50 MiB','10 interface languages · 13 encodings · 50 MiB per file')}</p>${link('Download',t('查看下载与部署说明','Download and setup')+' →','btn primary')}</div></div></div>`
 }
@@ -72,9 +72,9 @@ function content(){
  nav={Home:t('首页','Home'),Start:t('使用手册','Manual'),Download:t('下载','Download'),ChangesLog:t('更新记录','Changelog'),Development:t('开发者','Developers'),About:t('关于','About')}
  const add=(k,html,title=nav[k])=>docs[k]={title,html}
  const guide=Object.keys(docs).slice(0,9)
- const hash='8dc33d17851cc0b2412c3bc3189f3b9e28e67697a8a140bd943cbed1792c3d4f'
+ const hash='d70d3e5ee4a520a70df916851e1c7d88a09fc7418675a361a850316a0a05c218'
  docs.Start.html+='<h2>StarNotes</h2><p>'+t('手册里的素材来自同一份观星笔记。解压后打开 StarNotes 文件夹。两组示例都保留了用于乱码练习的 GBK 中文文件。','Download the files shown throughout this guide. Extract and open StarNotes. Both sets include a Chinese GBK file for the encoding exercise.')+'</p><a href="samples/StarNotes-zh-CN.zip">简体中文 ZIP</a>　<a href="samples/StarNotes-en-US.zip">English ZIP</a>'
- add('Download',`<div class="release"><h2>PaperPilot 3.4.0</h2><p>PaperPilot-3.4.0-dist.zip</p>
+ add('Download',`<div class="release"><h2>PaperPilot 3.5.0</h2><p>PaperPilot-3.5.0-dist.zip</p>
  <div class="actions">${ext(zip,icon('get')+t('下载离线包','Download ZIP'),'btn primary')}${ext(zip+'.sha256','SHA-256','btn')}</div>
  <strong>${t('压缩包不含 Node.js 运行环境。','The ZIP does not include Node.js.')}</strong></div>
  <h2>${t('如何启动','Starting the editor')}</h2>
@@ -82,20 +82,21 @@ function content(){
  <p>${t('Windows 双击启动需要在 dist/runtime 下放置与电脑架构匹配、按要求命名的 Node.js。前往离线电脑前，请准备好完整的 dist 和运行环境，无需源码或 node_modules。','The Windows launcher expects a matching Node.js binary with a specific name in dist/runtime. For offline work, bring the complete dist folder and runtime. Source files and node_modules can stay behind.')}</p>
  ${link('Offline',t('查看架构对照表、离线部署和升级步骤','Architecture, offline setup and upgrades')+' →')}
  <h2>${t('核对下载文件','Verify the ZIP')}</h2><p>${t('在下载目录打开 PowerShell，运行以下命令。结果应与下方的 SHA-256 一致。','Run this PowerShell command in the download folder and compare the result with the SHA-256 below.')}</p>
- ${pre('(Get-FileHash .\\PaperPilot-3.4.0-dist.zip -Algorithm SHA256).Hash')}${pre(hash)}
+ ${pre('(Get-FileHash .\\PaperPilot-3.5.0-dist.zip -Algorithm SHA256).Hash')}${pre(hash)}
  ${ext(repo+'/releases',t('查看历史版本','All releases')+' ↗')}`)
  const updates=[
+ ['3.5.0','24',t(['双栏支持双向同步滚动，五种预览格式分别记住设置。两侧可独立缩放。','Markdown 增加自动折行、语法提示和快捷修正，支持工作区图片、相对路径及跨文件标题跳转。','改善表格、列表和长文档预览。采用本机字体，用铅笔标记未保存的修改。'],['Link scrolling in either direction, with separate settings for five preview formats. Zoom each pane independently.','Markdown adds word wrap, syntax tips and quick fixes. Preview local images and follow relative links to headings in other notes.','Tables, lists and long documents render more reliably. The interface uses local fonts and marks unsaved changes with a pencil.'])],
  ['3.4.0','19',t(['界面语言从 2 种增加到 10 种，新增 7 种许可参考译文。','支持 13 种文件编码。分开提供按编码重新打开、转换并保存，识别不确定时可预览。','写入前检查全文，直接保存后读回核对。保留混合换行，无法转换的字符可另存 UTF-8 副本。','切换文件夹前检查未保存内容。支持按方向关闭标签或一键关闭全部文件。'],['Choose from 10 interface languages, up from two. Seven new license translations are available.','Read and write 13 encodings. Reopen and conversion have separate controls. Preview ambiguous files before opening.','Full-text checks and direct-save verification help catch errors. Mixed line endings are preserved where possible. Save a UTF-8 copy if a character cannot be encoded.','Review edits before changing folders. Close all tabs or just the ones to the left or right.'])],
  ['3.3.0','19',t(['在「关于」中查看第三方组件与许可原文，提供中日英三种社区许可文本。','构建时核对依赖及许可，补充 Windows 启动、文件冲突处理和日语说明。'],['About now includes third-party notices and the community license in Chinese, Japanese and English.','Builds check dependencies and licenses. The README covers Windows startup, conflicts and guidance in Japanese.'])],
  ['3.2.0','18',t(['切回浏览器时检查外部修改，后台标签激活后再确认。可保留编辑、另存副本或重载。','错误和操作确认移到页面内，支持查看文件路径与技术详情。','自动更新文件列表，刷新后尝试恢复工作区和打开的文件。未保存正文不在恢复范围内。'],['Review external edits when returning to the browser or activating a changed tab. Keep editing, save a copy or reload.','In-page dialogs show paths and technical details for errors and confirmations.','The file list refreshes automatically. Reloading can restore folders and tabs, but unsaved text is lost.'])]]
- add('ChangesLog',updates.map(([v,d,list])=>'<h2>v'+v+' <small>2026-12-'+d+'</small></h2><ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')+ext(repo+'/blob/v3.4.0/CHANGELOG.md',t('完整更新记录','Full changelog (Chinese)')+' ↗'))
+ add('ChangesLog',updates.map(([v,d,list])=>'<h2>v'+v+' <small>2026-12-'+d+'</small></h2><ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')+ext(repo+'/blob/v3.5.0/CHANGELOG.md',t('完整更新记录','Full changelog (Chinese)')+' ↗'))
  add('About',`<p>${t('PaperPilot 是一款由 AI 开发的轻量级离线 Markdown 与代码编辑器。你可以用它维护项目文档、检查配置文件，也可以在没有网络的电脑上处理旧系统留下的文本。','PaperPilot is a lightweight offline Markdown and code editor developed with AI. Use it to write project notes, inspect configuration files and work with older text formats on computers without internet access.')}</p>
  <p>${t('遇到一份日文旧文件时，先按 Shift_JIS 重新打开，读对内容后再决定是否转存为 UTF-8。这类日常维护工作是 PaperPilot 重点考虑的使用场景。','For example, you can reopen an old Japanese file in Shift_JIS, check the text and then decide whether to save it as UTF-8.')}</p>
  <h2>${t('文档与许可','Documentation and terms')}</h2><ul>${['Privacy','License','Components'].map(k=>'<li>'+link(k,({Privacy:t('隐私与数据处理','Privacy and data'),License:t('使用许可','License'),Components:t('第三方组件','Third-party components')})[k])+'</li>').join('')}</ul>
  <h2>${t('问题反馈','Report a problem')}</h2><p>${t('请写明编辑器版本、浏览器和复现步骤。公开提交前，请从示例和截图中移除个人信息、内部路径和敏感内容。','Include your version, browser and steps to reproduce the issue. Remove personal details, private paths and sensitive text from examples and screenshots before posting.')}</p>${ext(repo+'/issues','GitHub Issues ↗')}`)
  add('Privacy',t('<h2>离线编辑器</h2><p>编辑器无需账号。随附服务只接受本机连接，文件访问由浏览器授权。浏览器可以在本地保留语言、主题及工作区恢复信息，可能要求重新授权。未保存的文字不会作为历史版本自动备份。</p><h2>使用手册网站</h2><p>本手册与编辑器分别运行。手册在浏览器中记住语言和主题，搜索在当前设备完成，不读取编辑器里的文件。在线访问 GitHub Pages 时，托管方会接收网页请求。点击下载、外部链接或提交问题时会访问相应网站。</p>','<h2>Offline editor</h2><p>No account is required. The server accepts local connections only. Your browser manages file permissions and can keep language, theme and workspace details locally. You may need to grant access again. Unsaved edits are not backed up as file history.</p><h2>Documentation site</h2><p>The site runs separately from the editor. It remembers language and theme locally. Search runs on this device without reading editor files. When you visit GitHub Pages online, the host receives page requests. Downloads, external links and issue reports connect to their respective websites.</p>'),t('隐私与数据处理','Privacy and data'))
  docs.License.html+='<details><summary>PaperPilot Community License 1.0</summary><div class="terms">'+esc(terms[t(0,1)])+'</div></details>'
- add('Components','<p>'+t('下表列出 3.4.0 使用的前端组件和构建工具。点击许可名称可打开随附的原文。','Frontend components and build tools used in 3.4.0. Select a license to read the bundled text.')+'</p><table><thead><tr><th>'+t('组件','Component')+'</th><th>'+t('版本','Version')+'</th><th>'+t('许可','License')+'</th></tr></thead><tbody>'+libs.map(([n,v,l,...paths])=>'<tr><td>'+esc(n)+'</td><td>'+v+'</td><td>'+paths.map((p,i)=>ext('assets/'+p,i?String(i+1):esc(l))).join(' ')+'</td></tr>').join('')+'</tbody></table>',t('第三方组件','Third-party components'))
+ add('Components','<p>'+t('下表列出 3.5.0 使用的前端组件和构建工具。点击许可名称可打开随附的原文。','Frontend components and build tools used in 3.5.0. Select a license to read the bundled text.')+'</p><table><thead><tr><th>'+t('组件','Component')+'</th><th>'+t('版本','Version')+'</th><th>'+t('许可','License')+'</th></tr></thead><tbody>'+libs.map(([n,v,l,...paths])=>'<tr><td>'+esc(n)+'</td><td>'+v+'</td><td>'+paths.map((p,i)=>ext('assets/'+p,i?String(i+1):esc(l))).join(' ')+'</td></tr>').join('')+'</tbody></table>',t('第三方组件','Third-party components'))
  docs.Development.html+='<p>'+link('Components',t('查看依赖与许可','Dependencies and licenses')+' →')+'</p>'
  return {Start:guide,About:['About','Privacy','License','Components'],Development:['Development'],Download:['Download'],ChangesLog:['ChangesLog']}
 }
@@ -121,7 +122,7 @@ function render(){
  ${sidebar.map(k=>link(k,docs[k].title,k===id?'active':'')).join('')}
  <button data-act="search">${icon('search')}${t('搜索文档','Search docs')} <kbd>/</kbd></button></aside>
  <select aria-label="${nav[group]}">${sidebar.map(k=>'<option value="'+k+'" '+(k===id?'selected':'')+'>'+docs[k].title+'</option>').join('')}</select>
- <article><h1>${title}</h1><div class="meta">${link('Home',nav.Home)} / ${link(group,nav[group])}<small>v3.4.0</small><a href="${url(id,t('en-US','zh-CN'))}">${t('English','简体中文')}</a></div>
+ <article><h1>${title}</h1><div class="meta">${link('Home',nav.Home)} / ${link(group,nav[group])}<small>v3.5.0</small><a href="${url(id,t('en-US','zh-CN'))}">${t('English','简体中文')}</a></div>
  ${html}<div class="pager">${i>0?link(list[i-1],'← '+docs[list[i-1]].title):'<span></span>'}${list[i+1]?link(list[i+1],docs[list[i+1]].title+' →'):link('Home',nav.Home+' ↑')}</div></article></div>`
  $('select').onchange=e=>location.hash=url(e.target.value)
  all('article img').forEach(img=>{img.tabIndex=0;img.setAttribute('role','button');img.className='shot'})
