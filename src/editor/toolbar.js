@@ -1,6 +1,6 @@
 import { indentLess, indentMore, indentSelection, isolateHistory, toggleComment } from "@codemirror/commands";
 import { fileType, modes, previewType } from "./languages.js";
-import { blockTool, lineTool, wrapTool } from "./markdown-tools.js";
+import { blockTool, lineTool, wrapTool, insertTable } from "./markdown-tools.js";
 import { insertSnippet, snippets } from "./code-tools.js";
 import { formatCode } from "./format-code.js";
 import { parseYaml } from "./yaml.js";
@@ -11,7 +11,7 @@ function parseXml(value) {
   if (xml.querySelector("parsererror")) throw new Error(xml.querySelector("parsererror").textContent);
 }
 
-export function renderTools({ active, editor, t, action, onlyPreview, togglePreview }) {
+export function renderTools({ active, editor, t, action, onlyPreview, togglePreview, toggleWrap }) {
   const tools = $("tools");
   tools.hidden = !active;
   tools.replaceChildren();
@@ -86,6 +86,12 @@ export function renderTools({ active, editor, t, action, onlyPreview, togglePrev
     group(snippets[type].map(([key, value]) => [key, "", () => insertSnippet(editor, value)]));
   }
   if (type === "md") {
+    const wrap = button("↩", action(toggleWrap));
+    wrap.id = "wrapMarkdown";
+    wrap.title = t("autoWrap");
+    wrap.setAttribute("aria-label", wrap.title);
+    wrap.setAttribute("aria-pressed", String(localStorage.wrapMarkdown !== "false"));
+    tools.append(wrap);
     group([1, 2, 3, 4].map(level => [
       `heading${level}`, `H${level}`, () => lineTool(editor, "#".repeat(level) + " ", /^#{1,6}(?:\s+|$)/)
     ]));
@@ -106,7 +112,7 @@ export function renderTools({ active, editor, t, action, onlyPreview, togglePrev
       ["image", "", () => wrapTool(editor, "![", "](image.png)", t("text"))],
       ["codeBlock", "", () => blockTool(editor, "```\n", "\n```")],
       ["rule", "", () => blockTool(editor, "\n---\n")],
-      ["table", "", () => blockTool(editor, "\n| A | B |\n| --- | --- |\n|  |  |\n")]
+      ["table", "", () => insertTable(editor)]
     ]);
   }
   if (previewType(active.name)) add(onlyPreview ? "edit" : "preview", togglePreview);

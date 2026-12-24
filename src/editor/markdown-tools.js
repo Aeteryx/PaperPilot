@@ -77,3 +77,14 @@ export function blockTool(view, open, close = "") {
   view.dispatch({ ...edits, userEvent: "input" });
   view.focus();
 }
+
+export function insertTable(view) {
+  const { doc, selection } = view.state;
+  const end = doc.lineAt(selection.main.to);
+  const before = end.text.trim() ? "\n\n" :
+    end.number > 1 && doc.line(end.number - 1).text.trim() ? "\n" : "";
+  const after = end.number < doc.lines ? "\n" : "\n\n";
+  const insert = before + "| A | B |\n| --- | --- |\n|  |  |" + after;
+  view.dispatch({ changes: { from: end.to, insert }, selection: { anchor: end.to + insert.length }, userEvent: "input" });
+  view.focus();
+}

@@ -1,4 +1,4 @@
-# PaperPilot 3.4.0 第三方声明
+# PaperPilot 3.5.0 第三方声明
 
 本清单依据构建时的实际模块、已安装依赖和 pnpm-lock.yaml 生成，包含 36 个前端包及 Vite。上游许可仅适用于相应组件。PaperPilot 自有部分适用 [PaperPilot Community License 1.0](LICENSE)（[简体中文](LICENSE.zh-CN.txt) · [日本語](LICENSE.ja-JP.txt)）。
 
@@ -44,7 +44,7 @@
 | `codemirror` | 6.0.2 | 直接依赖 | MIT | [LICENSE](licenses/codemirror-autocomplete-LICENSE.txt) |
 | `crelt` | 1.0.7 | 间接依赖 | MIT | [LICENSE](licenses/crelt-LICENSE.txt) |
 | `dompurify` | 3.5.1 | 直接依赖 | (MPL-2.0 OR Apache-2.0) | [LICENSE](licenses/dompurify-LICENSE.txt) · [LICENSE-MPL](licenses/dompurify-LICENSE-MPL.txt) · [regenerator-runtime (MIT)](licenses/babel-helpers-LICENSE.txt) |
-| `marked` | 15.0.12 | 直接依赖 | MIT | [LICENSE.md](licenses/marked-LICENSE.txt) |
+| `marked` | 18.4.4 | 直接依赖 | MIT | [LICENSE](licenses/marked-LICENSE.txt) |
 | `prettier` | 3.6.2 | 直接依赖 | MIT | [LICENSE](licenses/prettier-LICENSE.txt) · [THIRD-PARTY-NOTICES.md](licenses/prettier-THIRD-PARTY-NOTICES.txt) |
 | `style-mod` | 4.1.5 | 间接依赖 | MIT | [LICENSE](licenses/style-mod-LICENSE.txt) |
 | `vite` | 7.3.8 | 构建与加载辅助脚本 | MIT | [LICENSE.md](licenses/vite-LICENSE.txt) |

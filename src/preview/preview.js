@@ -2,8 +2,8 @@ import DOMPurify from "dompurify";
 import { createMarkdownPreview } from "./markdown.js";
 import { parseXmlPreview, renderJsonPreview, renderXmlPreview, renderYamlPreview } from "./structure.js";
 
-export function createPreview(element, t, onMissingHeading, onError) {
-  const renderMarkdown = createMarkdownPreview(element, onMissingHeading);
+export function createPreview(element, t, onMissingHeading, onError, options) {
+  const renderMarkdown = createMarkdownPreview(element, onMissingHeading, { ...options, t });
   let warningTimer, timer, previousDocument, previousType, imageUrl;
 
   function clearImage() {
@@ -42,6 +42,7 @@ export function createPreview(element, t, onMissingHeading, onError) {
       if (!element.contains(image)) return;
       element.textContent = t("previewInvalid");
       element.dataset.invalid = "true";
+      options.rendered(false);
       warn(doc, "svg", new Error("previewInvalid"));
       clearImage();
     };
@@ -50,6 +51,7 @@ export function createPreview(element, t, onMissingHeading, onError) {
 
   return (doc, type) => {
     clearTimeout(timer);
+    if (type !== "md" || element.hidden || previousDocument !== doc) renderMarkdown.release();
     clearTimeout(warningTimer);
     if (!type || element.hidden) {
       clearImage();
@@ -59,7 +61,8 @@ export function createPreview(element, t, onMissingHeading, onError) {
     }
     if (type !== previousType || doc !== previousDocument) element.replaceChildren();
     timer = setTimeout(() => {
-      const scroll = doc === previousDocument && type === previousType ? element.scrollTop : 0;
+      let jump;
+      const scroll = doc === previousDocument && type === previousType ? element.scrollTop : (doc.previewTop ?? 0);
       previousDocument = doc;
       previousType = type;
       element.dataset.preview = type;
@@ -67,7 +70,7 @@ export function createPreview(element, t, onMissingHeading, onError) {
       const source = doc.state.doc.toString();
       try {
         switch (type) {
-          case "md": renderMarkdown(source); break;
+          case "md": jump = renderMarkdown.render(source, doc); break;
           case "json": element.replaceChildren(renderJsonPreview(source, t)); break;
           case "yaml": element.replaceChildren(renderYamlPreview(source, t)); break;
           case "xml": element.replaceChildren(renderXmlPreview(source, t)); break;
@@ -81,6 +84,8 @@ export function createPreview(element, t, onMissingHeading, onError) {
         element.textContent = t(error.message === "previewDoctype" ? "previewDoctype" : "previewInvalid");
       }
       element.scrollTop = scroll;
+      options.rendered(!element.dataset.invalid);
+      jump?.();
     }, 120);
   };
 }

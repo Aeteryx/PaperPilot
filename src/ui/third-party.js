@@ -31,7 +31,6 @@ function componentRow(title, purpose, packages, texts, t) {
   }
   const original = element("pre");
   original.tabIndex = 0;
-  original.lang = "en";
   select.onchange = () => {
     original.textContent = texts[select.value];
     original.scrollTop = 0;

@@ -1,6 +1,7 @@
 import { tabsToClose } from "../filesystem/workspace.js";
 import { formatLabel } from "../filesystem/encoding.js";
 import { $, button } from "../utils/dom.js";
+import { updateFileIcon } from "./file-icon.js";
 import { dirty } from "../editor/core.js";
 import { fileType, modes } from "../editor/languages.js";
 
@@ -91,14 +92,9 @@ export function renderTabs({ documents, active, t, setActive, closeDocument, clo
       open.append(warning);
     }
 
-    if (dirty(doc)) {
-      const marker = document.createElement("span");
-      marker.className = "dirty-dot";
-      marker.title = t("unsaved");
-      marker.setAttribute("aria-hidden", "true");
-      open.setAttribute("aria-description", t("unsaved"));
-      open.append(marker);
-    }
+    const modified = dirty(doc);
+    updateFileIcon(icon, doc, modified, t("unsaved"));
+    if (modified) open.setAttribute("aria-description", t("unsaved"));
 
     const close = button("", () => closeDocument(doc));
     close.className = "tab-close";

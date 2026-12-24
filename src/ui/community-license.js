@@ -8,7 +8,6 @@ function display(language) {
   const body = $("licenseText");
   const [title, ...lines] = (language === "en-US" ? english : translations["../../LICENSE." + language + ".txt"]).split(/\r?\n/);
   $("licenseTitle").textContent = title;
-  body.lang = language;
   body.replaceChildren();
   let list;
   for (const line of lines) {
@@ -30,7 +29,6 @@ export function bindCommunityLicense(t) {
   const select = $("licenseLanguage");
   for (const [key, name] of Object.entries(languages)) {
     const option = new Option(name, key);
-    option.lang = key;
     if (CSS.supports("appearance", "base-select")) {
       const icon = languageIcon(key);
       icon.dataset.glyph = icon.textContent;
@@ -42,7 +40,7 @@ export function bindCommunityLicense(t) {
   const open = $("aboutLicense");
   select.onchange = () => display(select.value);
   open.onclick = () => {
-    select.value = document.documentElement.lang;
+    select.value = document.documentElement.dataset.uiLocale;
     display(select.value);
     $("communityLicense").showModal();
   };

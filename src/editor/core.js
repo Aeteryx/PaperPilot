@@ -1,3 +1,4 @@
+import { markdownHints } from "./markdown-hints.js";
 import { basicSetup, EditorView } from "codemirror";
 import { Compartment, EditorState } from "@codemirror/state";
 import { fileType, modes } from "./languages.js";
@@ -5,10 +6,21 @@ import { $ } from "../utils/dom.js";
 
 export const dirty = doc => doc.state.doc.toString() !== doc.original;
 
-export function createEditor({ shortcuts, getTheme, onUpdate }) {
+export function createEditor({ shortcuts, getTheme, onUpdate, t }) {
   const appearance = new Compartment();
   const language = new Compartment();
   let editor;
+  const hints = markdownHints(t);
+  function extensions(doc) {
+    const mode = fileType(doc.name);
+    const lang = modes[mode]?.[1]() ?? [];
+    return mode === "md" ? [lang, hints, localStorage.wrapMarkdown === "false" ? [] : EditorView.lineWrapping] : lang;
+  }
+  function toggleWrap(doc) {
+    localStorage.wrapMarkdown = String(localStorage.wrapMarkdown === "false");
+    syncLanguage(doc);
+    $("wrapMarkdown")?.setAttribute("aria-pressed", localStorage.wrapMarkdown);
+  }
 
   function createState(doc) {
     doc.liveEndings = doc.format.endings;
@@ -16,7 +28,7 @@ export function createEditor({ shortcuts, getTheme, onUpdate }) {
       doc: doc.original,
       extensions: [
         basicSetup,
-        language.of(modes[fileType(doc.name)]?.[1]() ?? []),
+        language.of(extensions(doc)),
         appearance.of(getTheme()),
         shortcuts,
         EditorView.updateListener.of(update => {
@@ -63,8 +75,8 @@ export function createEditor({ shortcuts, getTheme, onUpdate }) {
   }
 
   function syncLanguage(doc) {
-    if (doc) editor?.dispatch({ effects: language.reconfigure(modes[fileType(doc.name)]?.[1]() ?? []) });
+    if (doc) editor?.dispatch({ effects: language.reconfigure(extensions(doc)) });
   }
 
-  return { get view() { return editor; }, createState, mount, refreshAppearance, syncLanguage };
+  return { toggleWrap, get view() { return editor; }, createState, mount, refreshAppearance, syncLanguage };
 }

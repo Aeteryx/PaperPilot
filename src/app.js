@@ -10,6 +10,8 @@ import { createWorkspace } from "./filesystem/workspace.js";
 import { createSession } from "./filesystem/session.js";
 import { monitorWorkspace } from "./filesystem/monitor.js";
 import { createDialogs } from "./ui/dialogs.js";
+import { localImage, previewFile } from "./filesystem/preview-files.js";
+import { createScrollSync } from "./preview/scroll.js";
 import { createPreview } from "./preview/preview.js";
 import { renderTabs, updatePosition } from "./ui/editor-chrome.js";
 import { createExplorer } from "./ui/explorer.js";
@@ -26,11 +28,19 @@ import { $ } from "./utils/dom.js";
 const documents = [];
 const selection = {};
 let active, busy, monitor;
+// Browser locale controls page-wide font fallback, independently of UI translations.
+function applyBrowserLanguage() {
+  document.documentElement.lang = navigator.language || navigator.languages?.[0] || "";
+}
+applyBrowserLanguage();
+window.addEventListener("languagechange", applyBrowserLanguage);
+
 let locale = initialLocale(localStorage.locale, navigator.languages);
 let dark = localStorage.theme === "dark";
 const t = key => translate(key, locale);
 const dialogs = createDialogs(t);
 const filePath = doc => doc?.path || doc?.name;
+const sync = createScrollSync($("preview"), $("syncScroll"), t);
 const preview = createPreview($("preview"), t, () => report("missingHeading"), (doc, type, error, valid) => {
   dialogs.failure(error, { operation: "preview", language: type.toUpperCase(), path: filePath(doc), valid })
     .then(choice => {
@@ -40,15 +50,40 @@ const preview = createPreview($("preview"), t, () => report("missingHeading"), (
         editor.view?.focus();
       }
     });
+}, {
+  rendered: sync.rendered,
+  image: (doc, path) => localImage(workspace.root, doc.path, path),
+  open: action(async (doc, path, fragment) => {
+    const root = workspace.root;
+    const { handle, path: relative } = await previewFile(root, doc.path, path);
+    if (doc !== active || root !== workspace.root) return;
+    if (!/\.(md|markdown|txt|log|csv|tsv|ini|conf|toml|html?|sql|sh)$/i.test(relative) && !fileType(relative)) {
+      throw new Error("workspaceLink");
+    }
+    const only = !!fragment && layout.onlyPreview;
+    const opened = await files.fileDocument(await handle.getFile(), handle, relative);
+    if (!opened && !await active?.handle?.isSameEntry(handle)) return;
+    if (fragment && previewType(active.name) === "md") {
+      active.previewJump = fragment;
+      if (only) layout.togglePreview();
+      else schedulePreview();
+    }
+  }, "openFailed")
 });
-const schedulePreview = () => preview(active, active ? previewType(active.name) : "");
+function schedulePreview() {
+  const type = active ? previewType(active.name) : "";
+  sync.prepare(active, type, editor.view, !$("previewPane").hidden && !$("editPane").hidden);
+  preview(active, type);
+}
 
 const save = action(() => saveActive(false));
 const saveAs = action(() => saveActive(true));
 const editor = createEditor({
+  t,
   shortcuts: editorShortcuts(save, saveAs),
   getTheme: () => themeExtension(dark, locale),
   onUpdate(_doc, update) {
+    if (update.geometryChanged || update.heightChanged) sync.invalidate();
     if (update.docChanged) {
       refreshTabs();
       explorer.updateMarkers();
@@ -95,6 +130,7 @@ const workspace = createWorkspace({
       explorer.updateMarkers();
       refreshTabs();
       monitor?.resume();
+      schedulePreview();
     } else setActive(next);
   }
 });
@@ -189,11 +225,17 @@ function refreshTabs() {
 function refreshTools() {
   renderTools({
     active, editor: editor.view, t, action, onlyPreview: layout.onlyPreview,
-    togglePreview: layout.togglePreview
+    togglePreview: layout.togglePreview, toggleWrap: () => editor.toggleWrap(active)
   });
 }
 
 function setActive(doc) {
+  if (active && active !== doc) {
+    active.editTop = editor.view?.scrollDOM.scrollTop;
+    if (!$("previewPane").hidden) active.previewTop = $("preview").scrollTop;
+    delete active.previewJump;
+  }
+  const switched = doc !== active;
   active = doc;
   monitor?.resume();
   if (!busy) session.remember();
@@ -208,6 +250,7 @@ function setActive(doc) {
   refreshTools();
   updatePosition(active, t);
   layout.apply();
+  if (doc && switched) editor.view.scrollDOM.scrollTop = doc.editTop ?? 0;
 }
 
 async function closeDocument(doc) {
@@ -285,6 +328,7 @@ async function saveActive(as, target, copyOnly = false, pending) {
     return;
   }
   if (active === doc && (originalType !== fileType(doc.name) || originalPreview !== previewType(doc.name))) syncMode();
+  else if (active === doc && as) schedulePreview();
   $("notice").textContent = t("saved");
   refreshTabs();
   refreshTools();
@@ -327,8 +371,7 @@ async function reopen(encoding) {
   $("notice").textContent = t("reopened");
 }
 
-const chrome = configureChrome({ t, version,
-  requestMeasure: () => editor.view?.requestMeasure() });
+const chrome = configureChrome({ t, version, onZoom: sync.zoom });
 const create = action(() => files.createEntry(false), "createFailed");
 $("folder").onclick = workspace.selectFolder;
 $("open").onclick = workspace.openFiles;

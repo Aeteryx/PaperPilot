@@ -67,9 +67,9 @@ export function bindMenus(t, getDoc, change, reopen, convert) {
         panel.hidePopover();
         change(key);
       });
-      item.lang = key;
+      item.dataset.locale = key;
       item.prepend(languageIcon(key));
-      item.setAttribute("aria-pressed", key === document.documentElement.lang);
+      item.setAttribute("aria-pressed", key === document.documentElement.dataset.uiLocale);
       panel.append(item);
     }
   });

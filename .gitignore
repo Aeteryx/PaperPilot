@@ -11,6 +11,7 @@ dist-*/
 build-staging-remnant/
 runtime/
 *.zip
+PaperPilot-*-dist.zip.sha256
 *.7z
 *.rar
 

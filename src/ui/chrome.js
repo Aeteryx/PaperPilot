@@ -2,7 +2,7 @@ import { bindCommunityLicense } from "./community-license.js";
 import { renderThirdParty } from "./third-party.js";
 import { $, button } from "../utils/dom.js";
 
-function zoomControl(container, pane, property, label, t, requestMeasure) {
+function zoomControl(container, pane, property, label, t, onZoom) {
   let scale = Number(localStorage.getItem(container.id)) || 100;
   const less = button("−", () => apply(scale - 10));
   const reset = button("", () => apply(100));
@@ -16,7 +16,7 @@ function zoomControl(container, pane, property, label, t, requestMeasure) {
     less.disabled = scale === 50;
     more.disabled = scale === 200;
     localStorage.setItem(container.id, String(scale));
-    requestMeasure();
+    onZoom(pane);
   }
   apply(scale);
   return () => {
@@ -130,13 +130,13 @@ function renderAboutFeatures(t) {
   body.replaceChildren(preview, tablist, ...panels);
 }
 
-export function configureChrome({ t, version, requestMeasure }) {
+export function configureChrome({ t, version, onZoom }) {
   const licenseLabels = bindCommunityLicense(t);
   const encodings = $("encodingMenu");
   $("about").onclick = () => $("aboutDialog").showModal();
   const zoomLabels = [
-    zoomControl($("editZoom"), $("edit"), "--editor-scale", "zoomEditor", t, requestMeasure),
-    zoomControl($("previewZoom"), $("preview"), "--preview-scale", "zoomPreview", t, requestMeasure)
+    zoomControl($("editZoom"), $("edit"), "--editor-scale", "zoomEditor", t, onZoom),
+    zoomControl($("previewZoom"), $("preview"), "--preview-scale", "zoomPreview", t, onZoom)
   ];
   return {
     labels() {

@@ -1,3 +1,4 @@
+import { xmlLanguage } from "@codemirror/lang-xml";
 import { jsonLanguage } from "@codemirror/lang-json";
 import { isMap, isSeq } from "yaml";
 import { parseYaml } from "../editor/yaml.js";
@@ -45,9 +46,15 @@ function line(text) {
   return element;
 }
 
-function jsonNode(node, source, label, open, t) {
+function position(element, offset, end) {
+  if (end != null) element.dataset.end = end;
+  if (offset != null) element.dataset.source = offset;
+  return element;
+}
+
+function jsonNode(node, source, label, open, t, offset = node.from) {
   if (node.name !== "Object" && node.name !== "Array") {
-    return line(label + source.slice(node.from, node.to));
+    return position(line(label + source.slice(node.from, node.to)), offset);
   }
 
   function* children() {
@@ -56,7 +63,7 @@ function jsonNode(node, source, label, open, t) {
       if (node.name === "Object") {
         if (child.name !== "Property") continue;
         const key = child.firstChild;
-        yield jsonNode(child.lastChild, source, source.slice(key.from, key.to) + ": ", false, t);
+        yield jsonNode(child.lastChild, source, source.slice(key.from, key.to) + ": ", false, t, key.from);
       } else if (!["[", "]", ","].includes(child.name)) {
         yield jsonNode(child, source, String(index++) + ": ", false, t);
       }
@@ -64,7 +71,7 @@ function jsonNode(node, source, label, open, t) {
   }
 
   const type = node.name === "Object" ? "{…}" : "[…]";
-  return branch(label + type, children(), open, t);
+  return position(branch(label + type, children(), open, t), offset, node.to);
 }
 
 export function renderJsonPreview(source, t) {
@@ -105,7 +112,7 @@ function xmlNode(node, open, t) {
   function* children() {
     for (const child of node.childNodes) {
       if (child.nodeType === Node.TEXT_NODE && !child.nodeValue.trim()) continue;
-      yield xmlNode(child, false, t);
+      yield position(xmlNode(child, false, t), child.sourceOffset, child.sourceEnd);
     }
   }
   return branch(label + ">", children(), open, t);
@@ -113,7 +120,17 @@ function xmlNode(node, open, t) {
 
 export function renderXmlPreview(source, t) {
   const xml = parseXmlPreview(source);
-  return xmlNode(xml.documentElement, true, t);
+  // Match opening tags in document order, including repeated sibling names.
+  const elements = xml.getElementsByTagName("*");
+  let i = 0;
+  xmlLanguage.parser.parse(source).iterate({ enter(node) {
+    if (node.name === "Element" && i < elements.length) {
+      const element = elements[i++];
+      element.sourceOffset = node.from;
+      element.sourceEnd = node.to;
+    }
+  } });
+  return position(xmlNode(xml.documentElement, true, t), xml.documentElement.sourceOffset);
 }
 
 
@@ -122,25 +139,25 @@ function yamlSource(node, source) {
   return node.range ? source.slice(node.range[0], node.range[1]).trimEnd() : String(node);
 }
 
-function yamlNode(node, source, label, open, t) {
+function yamlNode(node, source, label, open, t, offset = node?.range?.[0]) {
   const metadata = [node?.anchor && "&" + node.anchor, node?.tag].filter(Boolean).join(" ");
   const heading = label + (metadata ? metadata + " " : "");
   if (!isMap(node) && !isSeq(node)) {
     const value = line(heading + yamlSource(node, source));
     value.className = "yaml-value";
-    return value;
+    return position(value, offset);
   }
 
   function* children() {
     for (const [index, item] of node.items.entries()) {
       if (isMap(node)) {
-        yield yamlNode(item.value, source, yamlSource(item.key, source) + ": ", false, t);
+        yield yamlNode(item.value, source, yamlSource(item.key, source) + ": ", false, t, item.key?.range?.[0]);
       } else {
         yield yamlNode(item, source, index + ": ", false, t);
       }
     }
   }
-  return branch(heading + (isMap(node) ? "{…}" : "[…]"), children(), open, t);
+  return position(branch(heading + (isMap(node) ? "{…}" : "[…]"), children(), open, t), offset, node.range?.[1]);
 }
 
 export function renderYamlPreview(source, t) {

@@ -9,7 +9,7 @@ export const editorPhrases = locale => catalogs[locale].search;
 const labelIds = ["folder", "open", "new", "save", "saveAs", "undo", "redo", "find", "theme", "mkdir", "about"];
 
 export function setLabels({ locale, t, root }) {
-  document.documentElement.lang = locale;
+  document.documentElement.dataset.uiLocale = locale;
   document.title = "PaperPilot — " + t("subtitle");
   for (const id of labelIds) {
     const control = $(id);

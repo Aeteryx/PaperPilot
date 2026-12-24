@@ -1,4 +1,5 @@
 import { $, button } from "../utils/dom.js";
+import { updateFileIcon } from "./file-icon.js";
 import { dirty } from "../editor/core.js";
 
 export function createExplorer({ workspace, documents, selection, t, action, report, fileDocument, manage, getActive }) {
@@ -80,7 +81,10 @@ export function createExplorer({ workspace, documents, selection, t, action, rep
       if (modified) signals.push(t("unsaved"));
       if (doc?.conflict) signals.push(t(doc.conflict));
       const status = row.querySelector(".tree-status");
-      status.textContent = doc?.conflict ? (modified ? "● ⚠" : "⚠") : modified ? "●" : "";
+      if (doc || row.querySelector(".unsaved-file")) {
+        updateFileIcon(row.querySelector(".tree-icon"), doc, Boolean(modified), t("unsaved"));
+      }
+      status.textContent = doc?.conflict ? "⚠" : "";
       status.title = signals.join(" · ");
       row.setAttribute("aria-label", [row.title, ...signals].join(" · "));
       row.classList.toggle("active-file", Boolean(doc && getActive() === doc));

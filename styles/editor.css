@@ -13,7 +13,7 @@
 #edit { min-width: 0; flex: 1; overflow: hidden; background: var(--paper); }
 #empty { margin: 1.3rem; color: var(--muted); }
 .cm-editor { height: 100%; color: var(--ink); }
-.cm-editor .cm-scroller { font-family: "Cascadia Code", Consolas, "SF Mono", "Microsoft YaHei UI", "Yu Gothic UI", monospace; }
+.cm-editor .cm-scroller { font-family: monospace; }
 .cm-editor .cm-gutters { background: var(--glass); color: var(--muted); border-color: var(--line); }
 #preview { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 0 16px 48px; background: color-mix(in srgb, var(--paper) 96%, var(--accent)); }
 #preview pre { overflow: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
@@ -30,10 +30,13 @@
 #preview pre { background: var(--md-panel); border: 1px solid var(--line); }
 #preview blockquote { margin-inline: 0; padding: .35em 1em; border-inline-start: .25em solid var(--accent); background: var(--md-panel); border-radius: .25em; }
 #preview blockquote p { margin-block: .4em; }
-#preview th { background: var(--md-heading); text-align: start; }
+#preview th { background: var(--md-heading); }
+#preview th:not([align]) { text-align: start; }
 #preview tbody tr:nth-child(even) { background: var(--md-panel); }
 #preview :is(ul,ol) { padding-inline-start: 1.55em; }
 #preview li + li { margin-block-start: .22em; }
+#preview li > :is(ul, ol, blockquote), #preview blockquote > :is(ul, ol, blockquote) { margin-block: .35em; }
+#preview li > blockquote, #preview blockquote > blockquote { margin-inline: 0; }
 #preview li::marker { color: var(--accent); }
 #preview li:has(> input[type="checkbox"]) { list-style: none; }
 #preview input[type="checkbox"] { accent-color: var(--accent); opacity: 1; }
@@ -47,7 +50,7 @@
 
 #preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) {
   padding-block-start: 12px;
-  font-family: "Cascadia Code", Consolas, "SF Mono", monospace;
+  font-family: monospace;
 }
 #preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) details { margin-block: 3px; }
 #preview:is([data-preview="json"], [data-preview="xml"], [data-preview="yaml"]) details > :not(summary) {
@@ -69,3 +72,14 @@
 
 
 #preview[data-preview="yaml"] .yaml-value { white-space: pre-wrap; }
+
+#syncScroll { display: inline-grid; place-items: center; min-width: 30px; min-height: 25px; }
+#syncScroll[aria-pressed="true"] { color: var(--accent); }
+#syncScroll[aria-pressed="true"] .sync-unlinked,
+#syncScroll:not([aria-pressed="true"]) .sync-linked { display: none; }
+#syncScroll:disabled { opacity: .45; cursor: default; }
+#preview .local-image { max-width: 100%; height: auto; }
+#preview .image-alt { font-size: .92em; color: var(--muted); border: 1px dashed var(--line); padding: 0 .35em; border-radius: 5px; }
+.cm-md-hint { text-decoration: underline wavy #d49616; text-underline-offset: 3px; }
+.cm-md-help { padding: 8px; max-width: min(380px, 90vw); white-space: normal; color: var(--ink); background: var(--paper); }
+.cm-md-help button { color: var(--accent); }
