@@ -16,6 +16,7 @@ import { createPreview } from "./preview/preview.js";
 import { renderTabs, updatePosition } from "./ui/editor-chrome.js";
 import { createExplorer } from "./ui/explorer.js";
 import { setLabels, translate } from "./ui/i18n.js";
+import { createReading } from "./ui/reading.js";
 import { createLayout } from "./ui/layout.js";
 import { requestNewFile } from "./ui/new-file.js";
 import { applyTheme, themeExtension } from "./ui/theme.js";
@@ -33,7 +34,7 @@ function applyBrowserLanguage() {
   document.documentElement.lang = navigator.language || navigator.languages?.[0] || "";
 }
 applyBrowserLanguage();
-window.addEventListener("languagechange", applyBrowserLanguage);
+window.addEventListener("languagechange", () => reading.reflow(applyBrowserLanguage));
 
 let locale = initialLocale(localStorage.locale, navigator.languages);
 let dark = localStorage.theme === "dark";
@@ -41,6 +42,7 @@ const t = key => translate(key, locale);
 const dialogs = createDialogs(t);
 const filePath = doc => doc?.path || doc?.name;
 const sync = createScrollSync($("preview"), $("syncScroll"), t);
+const reading = createReading(() => active, () => editor.view, sync);
 const preview = createPreview($("preview"), t, () => report("missingHeading"), (doc, type, error, valid) => {
   dialogs.failure(error, { operation: "preview", language: type.toUpperCase(), path: filePath(doc), valid })
     .then(choice => {
@@ -52,6 +54,9 @@ const preview = createPreview($("preview"), t, () => report("missingHeading"), (
     });
 }, {
   rendered: sync.rendered,
+  capturePreview: reading.capturePreview,
+  restorePreview: reading.restorePreview,
+  replaceImage: reading.replaceImage,
   image: (doc, path) => localImage(workspace.root, doc.path, path),
   open: action(async (doc, path, fragment) => {
     const root = workspace.root;
@@ -93,8 +98,12 @@ const editor = createEditor({
   }
 });
 const layout = createLayout({
+  beforeChange: reading.beforeChange,
   canPreview: () => Boolean(active && previewType(active.name)),
-  schedulePreview,
+  schedulePreview() {
+    schedulePreview();
+    reading.restoreEditor();
+  },
   requestMeasure: () => editor.view?.requestMeasure(),
   renderTools: refreshTools,
   t
@@ -173,7 +182,7 @@ async function authorize(handle) {
 }
 
 const session = createSession({ workspace, explorer, documents, getActive: () => active,
-  files, setActive, authorize, report });
+  files, setActive, authorize, report, capture: reading.capture });
 
 function action(fn, operation, path) {
   return async (...args) => {
@@ -225,17 +234,13 @@ function refreshTabs() {
 function refreshTools() {
   renderTools({
     active, editor: editor.view, t, action, onlyPreview: layout.onlyPreview,
-    togglePreview: layout.togglePreview, toggleWrap: () => editor.toggleWrap(active)
+    togglePreview: layout.togglePreview, toggleWrap: () => reading.reflow(() => editor.toggleWrap(active))
   });
 }
 
 function setActive(doc) {
-  if (active && active !== doc) {
-    active.editTop = editor.view?.scrollDOM.scrollTop;
-    if (!$("previewPane").hidden) active.previewTop = $("preview").scrollTop;
-    delete active.previewJump;
-  }
-  const switched = doc !== active;
+  reading.beforeChange();
+  if (active && active !== doc) delete active.previewJump;
   active = doc;
   monitor?.resume();
   if (!busy) session.remember();
@@ -250,7 +255,6 @@ function setActive(doc) {
   refreshTools();
   updatePosition(active, t);
   layout.apply();
-  if (doc && switched) editor.view.scrollDOM.scrollTop = doc.editTop ?? 0;
 }
 
 async function closeDocument(doc) {
@@ -266,6 +270,7 @@ async function closeDocument(doc) {
 }
 
 function syncMode() {
+  reading.beforeChange();
   editor.syncLanguage(active);
   layout.resetPreview();
   refreshTools();
@@ -371,7 +376,7 @@ async function reopen(encoding) {
   $("notice").textContent = t("reopened");
 }
 
-const chrome = configureChrome({ t, version, onZoom: sync.zoom });
+const chrome = configureChrome({ t, version, onZoom: reading.reflow });
 const create = action(() => files.createEntry(false), "createFailed");
 $("folder").onclick = workspace.selectFolder;
 $("open").onclick = workspace.openFiles;
@@ -395,8 +400,10 @@ bindMenus(t, () => active, key => {
 $("theme").onclick = () => {
   dark = !dark;
   localStorage.theme = dark ? "dark" : "light";
-  applyTheme(dark);
-  editor.refreshAppearance();
+  reading.reflow(() => {
+    applyTheme(dark);
+    editor.refreshAppearance();
+  });
 };
 
 window.addEventListener("beforeunload", event => {

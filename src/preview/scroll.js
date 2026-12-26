@@ -13,7 +13,19 @@ export function interpolate(points, x, axis = 0) {
 
 export function createScrollSync(preview, toggle, t) {
   let doc, type, content, view, scroller, enabled, ready, frame, points, dimensions;
-  let leader = 0, zoomFrame = 0;
+  let leader = 0, restoring = false, independent = false;
+  function pause() {
+    restoring = true;
+    independent = true;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    endMeasure();
+  }
+  function resume() {
+    restoring = false;
+    points = null;
+    panes().forEach((el, i) => last[i] = el?.scrollTop ?? 0);
+  }
   // CodeMirror refines off-screen line heights after a large programmatic
   // jump. Its scroll correction must not move the preview that initiated it.
   let measuring = 0;
@@ -76,36 +88,16 @@ export function createScrollSync(preview, toggle, t) {
     last[1 - leader] = dest.scrollTop;
   }
   function queue() {
-    if (enabled && ready && !zoomFrame && !frame) frame = requestAnimationFrame(follow);
+    if (!restoring && !independent && enabled && ready && !frame) frame = requestAnimationFrame(follow);
   }
   function invalidate() { points = null; queue(); }
-  // Reflow, browser scroll anchoring and CodeMirror measurement can each
-  // generate scroll events. Keep both panes independent during those frames.
-  function finishZoom() {
-    if (!zoomFrame) return;
-    cancelAnimationFrame(zoomFrame);
-    zoomFrame = 0;
-    panes().forEach((el, i) => last[i] = el?.scrollTop ?? 0);
-    points = null;
-  }
-  function zoom(pane) {
-    endMeasure();
-    if (pane !== preview) view?.requestMeasure();
-    points = null;
-    if (!scroller || toggle.hidden || !enabled) return;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    cancelAnimationFrame(zoomFrame);
-    zoomFrame = requestAnimationFrame(() => {
-      zoomFrame = requestAnimationFrame(finishZoom);
-    });
-  }
   function scroll(event) {
     const index = event.target === preview ? 1 : 0;
     const y = event.target.scrollTop;
     if (y === last[index]) return;
     last[index] = y;
-    if (zoomFrame || !ready || !visible()) return;
+    if (restoring || !ready || !visible()) return;
+    independent = false;
     if (measuring && index === 0 && leader === 1) {
       invalidate();
       return;
@@ -119,10 +111,10 @@ export function createScrollSync(preview, toggle, t) {
   preview.addEventListener("toggle", invalidate, true);
   preview.addEventListener("load", invalidate, true);
   new MutationObserver(invalidate).observe(preview, { childList: true, subtree: true });
-  // A real gesture may start immediately after pressing a zoom button.
+  // A user gesture supersedes any queued measurement correction.
   for (const pane of [preview, document.getElementById("edit")]) {
     for (const event of ["wheel", "pointerdown", "keydown"]) {
-      pane.addEventListener(event, () => { endMeasure(); finishZoom(); }, { capture: true, passive: true });
+      pane.addEventListener(event, endMeasure, { capture: true, passive: true });
     }
   }
   function labels() {
@@ -131,7 +123,7 @@ export function createScrollSync(preview, toggle, t) {
     toggle.setAttribute("aria-label", toggle.title);
   }
   toggle.onclick = () => {
-    finishZoom();
+    independent = false;
     enabled = !enabled;
     localStorage.setItem("scrollSync." + type, String(enabled));
     labels();
@@ -139,7 +131,6 @@ export function createScrollSync(preview, toggle, t) {
   };
   function prepare(next, format, editor, split) {
     endMeasure();
-    finishZoom();
     if (doc === next && view && view.state.doc !== content) leader = 0;
     content = editor?.state.doc;
     ready = false;
@@ -169,9 +160,9 @@ export function createScrollSync(preview, toggle, t) {
     ready = valid && !toggle.hidden;
     toggle.disabled = !valid;
     if (!ready) return;
-    if (jump) { finishZoom(); leader = 1; }
+    if (jump) { independent = false; leader = 1; }
     panes().forEach((el, i) => last[i] = el.scrollTop);
     invalidate();
   }
-  return { prepare, rendered, invalidate, zoom };
+  return { prepare, rendered, invalidate, pause, resume };
 }

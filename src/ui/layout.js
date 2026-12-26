@@ -1,6 +1,6 @@
 import { $ } from "../utils/dom.js";
 
-export function createLayout({ canPreview, schedulePreview, requestMeasure, renderTools, t }) {
+export function createLayout({ canPreview, schedulePreview, requestMeasure, beforeChange, renderTools, t }) {
   let split = localStorage.split !== "false";
   let onlyPreview = false;
 
@@ -55,6 +55,7 @@ export function createLayout({ canPreview, schedulePreview, requestMeasure, rend
   }
 
   function togglePreview() {
+    beforeChange();
     split = false;
     localStorage.split = "false";
     onlyPreview = !onlyPreview;
@@ -68,6 +69,7 @@ export function createLayout({ canPreview, schedulePreview, requestMeasure, rend
 
   function bind() {
     $("layoutToggle").onclick = () => {
+      beforeChange();
       split = !split;
       onlyPreview = false;
       localStorage.split = String(split);

@@ -39,7 +39,7 @@ export function createMarkdownPreview(element, onMissingHeading, options) {
       img.alt = alt;
       img.title = meta.title;
       img.onload = () => {
-        if (element.contains(slot)) slot.replaceWith(img);
+        if (element.contains(slot)) options.replaceImage(slot, img);
         URL.revokeObjectURL(url);
         urls.delete(url);
       };

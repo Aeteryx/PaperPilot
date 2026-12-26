@@ -5,6 +5,29 @@ import { parseYaml } from "../editor/yaml.js";
 
 const batchSize = 100;
 
+// Remember lazy branches without keeping detached DOM or loading closed subtrees.
+const loaders = new WeakMap();
+export function treeState(root) {
+  return Array.from(root.querySelectorAll("details[data-source]"), node =>
+    [Number(node.dataset.source), node.open, node.childElementCount - 1 - Number(node.lastElementChild.tagName === "BUTTON")]);
+}
+
+export function restoreTree(root, rows) {
+  if (!rows?.length) return;
+  const saved = new Map(rows.map(([key, open, count]) => [key, { open, count }]));
+  const pending = Array.from(root.children);
+  while (pending.length) {
+    const node = pending.pop();
+    if (node.tagName !== "DETAILS") continue;
+    const state = saved.get(Number(node.dataset.source));
+    if (!state) continue;
+    const load = loaders.get(node);
+    if (load && (state.open || state.count)) load(state.count);
+    node.open = state.open;
+    for (const child of node.children) if (child.tagName === "DETAILS") pending.push(child);
+  }
+}
+
 function branch(label, children, open, t) {
   const details = document.createElement("details");
   const summary = document.createElement("summary");
@@ -29,14 +52,15 @@ function branch(label, children, open, t) {
   }
 
   details.open = open;
-  if (open) load();
-  else {
-    details.addEventListener("toggle", function initialize() {
-      if (!details.open) return;
-      details.removeEventListener("toggle", initialize);
-      load();
-    });
+  function ensure(count = 0) {
+    if (details.childElementCount === 1) load();
+    while (details.childElementCount - 2 < count && details.lastElementChild.tagName === "BUTTON") {
+      details.lastElementChild.click();
+    }
   }
+  loaders.set(details, ensure);
+  if (open) ensure();
+  else details.addEventListener("toggle", () => { if (details.open) ensure(); });
   return details;
 }
 

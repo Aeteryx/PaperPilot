@@ -1,6 +1,6 @@
 import DOMPurify from "dompurify";
 import { createMarkdownPreview } from "./markdown.js";
-import { parseXmlPreview, renderJsonPreview, renderXmlPreview, renderYamlPreview } from "./structure.js";
+import { restoreTree, parseXmlPreview, renderJsonPreview, renderXmlPreview, renderYamlPreview } from "./structure.js";
 
 export function createPreview(element, t, onMissingHeading, onError, options) {
   const renderMarkdown = createMarkdownPreview(element, onMissingHeading, { ...options, t });
@@ -37,6 +37,7 @@ export function createPreview(element, t, onMissingHeading, onError, options) {
     const image = document.createElement("img");
     image.className = "svg-image";
     image.alt = t("svgPreview");
+    image.onload = () => { if (element.contains(image)) options.restorePreview(doc); };
     image.src = imageUrl;
     image.onerror = () => {
       if (!element.contains(image)) return;
@@ -59,10 +60,14 @@ export function createPreview(element, t, onMissingHeading, onError, options) {
       previousDocument = undefined;
       return;
     }
-    if (type !== previousType || doc !== previousDocument) element.replaceChildren();
+    if (type !== previousType || doc !== previousDocument) {
+      previousDocument = undefined;
+      element.replaceChildren();
+    }
     timer = setTimeout(() => {
       let jump;
-      const scroll = doc === previousDocument && type === previousType ? element.scrollTop : (doc.previewTop ?? 0);
+      const same = doc === previousDocument && type === previousType;
+      if (same) options.capturePreview(doc);
       previousDocument = doc;
       previousType = type;
       element.dataset.preview = type;
@@ -83,7 +88,8 @@ export function createPreview(element, t, onMissingHeading, onError, options) {
         warn(doc, type, error);
         element.textContent = t(error.message === "previewDoctype" ? "previewDoctype" : "previewInvalid");
       }
-      element.scrollTop = scroll;
+      if (!element.dataset.invalid) restoreTree(element, doc.reading?.tree);
+      options.restorePreview(doc);
       options.rendered(!element.dataset.invalid);
       jump?.();
     }, 120);

@@ -10,13 +10,15 @@ function zoomControl(container, pane, property, label, t, onZoom) {
   container.append(less, reset, more);
 
   function apply(next) {
+    onZoom(() => update(next));
+  }
+  function update(next) {
     scale = Math.max(50, Math.min(200, next));
     pane.style.setProperty(property, scale / 100);
     reset.textContent = scale + "%";
     less.disabled = scale === 50;
     more.disabled = scale === 200;
     localStorage.setItem(container.id, String(scale));
-    onZoom(pane);
   }
   apply(scale);
   return () => {
